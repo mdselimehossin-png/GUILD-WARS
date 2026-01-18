@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF Pro League - Fast Edition v4.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+        body { background: #050505; color: white; height: 100vh; overflow: hidden; }
+
+        .skeleton {
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 8px;
+        }
+        @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .skeleton-card { background: #111; border: 1px solid #222; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+        .skeleton-line { height: 12px; margin-bottom: 8px; border-radius: 4px; }
+        .skeleton-circle { width: 40px; height: 40px; border-radius: 50%; }
+
+        .spinner { border: 3px solid #333; border-top: 3px solid #ff9900; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 5000; flex-direction: column; gap: 15px; }
+
+        .music-btn {
+            width: 40px; height: 40px; border-radius: 50%; 
+            background: linear-gradient(135deg, #ff9900, #ff4400);
+            border: 2px solid #ff9900; display: flex; align-items: center; 
+            justify-content: center; cursor: pointer; transition: 0.3s;
+        }
+        .music-btn.paused { background: #333; border-color: #666; }
+        .music-btn i { font-size: 16px; color: white; }
+
+        .fab-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, #00ff88, #00cc66); 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 18px; color: white; cursor: pointer; 
+            transition: 0.3s; border: 2px solid #00ff88;
+        }
+        .fab-btn:hover { transform: scale(1.1) rotate(90deg); }
+
+        .btn-main {
+            width: 100%; padding: 12px; 
+            background: linear-gradient(90deg, #ff8800, #ff4400);
+            border: none; font-weight: 800; font-size: 16px; 
+            color: white; cursor: pointer; margin-top: 10px;
+            border-radius: 4px; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(255, 68, 0, 0.4); transition: 0.3s;
+        }
+        .btn-main:hover { transform: scale(1.02); }
+
+        .btn-small {
+            padding: 6px 16px; background: linear-gradient(90deg, #00c853, #009624);
+            border: none; color: white; font-weight: bold; border-radius: 4px; cursor: pointer;
+            font-size: 12px; transition: 0.3s;
+        }
+        .btn-small:hover { transform: scale(1.05); }
+
+        #authScreen {
+            position: fixed; inset: 0;
+            background: url('https://wallpaperaccess.com/full/2236413.jpg') no-repeat center/cover;
+            display: flex; align-items: center; justify-content: center; z-index: 3000;
+        }
+        .auth-card {
+            background: rgba(15, 15, 15, 0.95); padding: 35px; border: 1px solid #ff9900;
+            border-radius: 15px; width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 0 40px rgba(255, 153, 0, 0.3); backdrop-filter: blur(15px);
+        }
+        .form-input { 
+            width: 100%; padding: 12px; margin: 8px 0; background: #1a1a1a; border: 1px solid #444; 
+            color: white; border-radius: 6px; outline: none; transition: 0.3s;
+        }
+        .form-input:focus { border-color: #ff9900; }
+
+        .top-bar {
+            height: 65px; background: linear-gradient(180deg, #121212, #000); 
+            border-bottom: 2px solid #ff9900; display: flex; align-items: center; 
+            justify-content: space-between; padding: 0 15px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.7); z-index: 1000; position: relative;
+        }
+        .menu-btn { font-size: 24px; cursor: pointer; color: #ff9900; transition: 0.3s; }
+        .app-title { font-size: 20px; font-weight: 800; font-style: italic; letter-spacing: 2px; color: white; }
+        
+        .user-mini { 
+            display: flex; align-items: center; gap: 8px; cursor: pointer; 
+            background: rgba(255,255,255,0.05); padding: 5px 10px; border-radius: 30px; border: 1px solid #333;
+        }
+        .user-mini img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #ff9900; object-fit: cover; }
+
+        .top-actions { display: flex; align-items: center; gap: 10px; }
+
+        .nav-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1999;
+            display: none; opacity: 0; transition: opacity 0.3s;
+        }
+        .nav-drawer {
+            position: fixed; top: 0; left: -300px; width: 300px; height: 100%;
+            background: #0f0f0f; border-right: 2px solid #ff9900; z-index: 2000;
+            transition: left 0.3s ease; display: flex; flex-direction: column; overflow-y: auto;
+        }
+        .nav-header {
+            padding: 30px; background: linear-gradient(135deg, #220a00, #000);
+            text-align: center; border-bottom: 2px solid #ff9900;
+        }
+        .nav-item {
+            padding: 18px 25px; border-bottom: 1px solid #1a1a1a; cursor: pointer;
+            font-size: 16px; color: #ccc; transition: 0.2s; display: flex; align-items: center; gap: 15px; font-weight: 600;
+        }
+        .nav-item i { width: 25px; text-align: center; font-size: 18px; }
+        .nav-item:hover, .nav-item.active { background: #1a1a1a; color: #ff9900; border-left: 5px solid #ff9900; padding-left: 30px; }
+
+        .container { display: flex; height: 100vh; flex-direction: column; display: none; }
+        .content-area { flex: 1; position: relative; overflow: hidden; background: #000; }
+        .section { display: none; height: 100%; flex-direction: column; padding: 15px; overflow-y: auto; }
+        .section.active { display: flex; }
+
+        .post-card {
+            background: #111; border: 1px solid #222; border-radius: 8px; 
+            padding: 12px; margin-bottom: 12px; transition: 0.3s;
+        }
+        .post-card:hover { border-color: #ff9900; }
+        
+        .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .post-author-pic { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #ff9900; }
+        .post-author-info h4 { font-size: 14px; color: white; margin-bottom: 2px; }
+        .post-author-info span { font-size: 10px; color: #666; }
+        .post-guild-badge { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; border: 1px solid #ff9900; margin-left: 4px; }
+        .post-content { margin: 10px 0; color: #ddd; font-size: 13px; line-height: 1.5; }
+        .post-image { width: 100%; border-radius: 6px; margin-top: 8px; max-height: 200px; object-fit: cover; }
+        .post-stats {
+            display: flex; gap: 15px; padding: 8px 0; border-top: 1px solid #222;
+            border-bottom: 1px solid #222; margin: 8px 0; font-size: 11px; color: #888;
+        }
+        .post-actions-bar { display: flex; gap: 8px; }
+        .post-btn {
+            flex: 1; padding: 8px; background: none; border: 1px solid #333;
+            color: #aaa; cursor: pointer; border-radius: 5px; font-size: 12px;
+            font-weight: bold; transition: 0.3s; display: flex; align-items: center;
+            justify-content: center; gap: 6px;
+        }
+        .post-btn:hover { background: #1a1a1a; border-color: #ff9900; color: #ff9900; }
+        .post-btn.liked { color: #ff4444; border-color: #ff4444; }
+
+        .chat-box { 
+            flex: 1; background: #0a0a0a; border: 1px solid #333; 
+            border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; 
+        }
+        .messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+        .msg { 
+            padding: 12px 15px; border-radius: 12px; font-size: 14px; max-width: 80%; 
+            display: flex; flex-direction: column;
+        }
+        .msg.self { align-self: flex-end; background: linear-gradient(135deg, #ff9900, #ff5500); color: white; }
+        .msg.other { align-self: flex-start; background: #1f1f1f; color: #ddd; border: 1px solid #444; }
+        .msg-sender {
+            font-size: 11px; color: #ff9900; font-weight: bold; margin-bottom: 5px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .msg-guild-icon { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; border: 1px solid #ff9900; }
+        .msg-time { font-size: 10px; opacity: 0.7; margin-top: 5px; align-self: flex-end; }
+        .input-area { display: flex; padding: 12px; background: #111; gap: 10px; border-top: 1px solid #333; }
+        .send-btn { 
+            background: #ff9900; border: none; width: 45px; height: 45px; 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            color: black; font-size: 18px; cursor: pointer; transition: 0.3s; 
+        }
+        .send-btn:hover { transform: scale(1.1); }
+
+        .modal-overlay { 
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 4000; 
+            display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); 
+        }
+        .modal-card { 
+            background: #111; width: 90%; max-width: 450px; padding: 30px; 
+            border-radius: 15px; border: 2px solid #ff9900; position: relative; 
+            animation: popIn 0.3s ease; max-height: 80vh; overflow-y: auto;
+        }
+        @keyframes popIn { from{transform: scale(0.8); opacity: 0;} to{transform: scale(1); opacity: 1;} }
+        .close-modal { 
+            position: absolute; top: 15px; right: 20px; font-size: 28px; 
+            cursor: pointer; color: #ff4444; transition: 0.3s; 
+        }
+        .close-modal:hover { transform: rotate(90deg); }
+
+        .toast {
+            position: fixed; bottom: 20px; right: 20px; background: #1a1a1a;
+            border: 1px solid #ff9900; padding: 15px 20px; border-radius: 8px;
+            color: white; font-weight: bold; z-index: 6000; animation: slideIn 0.3s;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.7);
+        }
+        @keyframes slideIn { from { transform: translateX(400px); } to { transform: translateX(0); } }
+
+        @keyframes float { 0% {transform: translateY(0px);} 50% {transform: translateY(-10px);} 100% {transform: translateY(0px);} }
+
+        .list-item {
+            background: #111; padding: 15px; margin-bottom: 10px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: space-between;
+            border: 1px solid #222; transition: 0.2s;
+        }
+        .list-item:hover { border-color: #ff9900; transform: translateX(5px); }
+    </style>
+</head>
+<body>
+
+    <div id="loadingScreen" class="loading-overlay" style="display:none;">
+        <div class="spinner"></div>
+        <p style="color:#ff9900; font-weight:bold;">Loading...</p>
+    </div>
+
+    <div id="authScreen">
+        <div class="auth-card">
+            <h1 style="color: #ff9900; margin-bottom: 5px; font-style: italic; letter-spacing: 2px;">GUILD WARS</h1>
+            <p style="font-size: 11px; color: #666; margin-bottom: 20px;">Fast Edition v4.0</p>
+            <div style="display: flex; margin-bottom: 15px; border-bottom: 1px solid #333;">
+                <div style="flex:1; padding:10px; cursor:pointer; color:#ff9900; border-bottom:2px solid #ff9900;" onclick="toggleAuth('login')" id="tabLogin">LOGIN</div>
+                <div style="flex:1; padding:10px; cursor:pointer; color:#666;" onclick="toggleAuth('reg')" id="tabReg">REGISTER</div>
+            </div>
+            <div id="loginView">
+                <input type="email" id="lEmail" class="form-input" placeholder="Email">
+                <input type="password" id="lPass" class="form-input" placeholder="Password">
+                <button class="btn-main" onclick="handleLogin()">ENTER LOBBY</button>
+            </div>
+            <div id="regView" style="display:none;">
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <button class="form-input" style="background:#ff9900; color:black; font-weight:bold;" onclick="setRegType('create')" id="btnCreate">Create Guild</button>
+                    <button class="form-input" onclick="setRegType('join')" id="btnJoin">Join (UID)</button>
+                </div>
+                <input type="text" id="rName" class="form-input" placeholder="Your Nickname">
+                <input type="text" id="rGuildName" class="form-input" placeholder="New Guild Name">
+                <input type="number" id="rGuildUID" class="form-input" placeholder="Enter Guild UID" style="display:none;">
+                <input type="email" id="rEmail" class="form-input" placeholder="Email">
+                <input type="password" id="rPass" class="form-input" placeholder="Password">
+                <button class="btn-main" onclick="handleRegister()">SIGN UP</button>
+            </div>
+            <p id="errorMsg" style="color:red; font-size:12px; margin-top:10px;"></p>
+        </div>
+    </div>
+
+    <div class="container" id="app">
+        
+        <div class="top-bar">
+            <div class="menu-btn" onclick="toggleMenu()"><i class="fa-solid fa-bars-staggered"></i></div>
+            <div class="app-title">PRO LEAGUE</div>
+            
+            <div class="top-actions">
+                <div class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Background Music">
+                    <i class="fa-solid fa-music" id="musicIcon"></i>
+                </div>
+                
+                <div class="fab-btn" onclick="openCreatePost()" style="display:none;" id="fabBtn" title="Create Post">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+                
+                <div class="user-mini" onclick="openProfileSettings()">
+                    <img id="headerLogo" src="https://cdn-icons-png.flaticon.com/512/847/847969.png">
+                    <span id="headerName" style="font-weight:bold; font-size:14px;">Player</span>
+                </div>
+            </div>
+        </div>
+
+        <audio id="bgMusic" loop>
+            <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_4a851c787f.mp3" type="audio/mpeg">
+        </audio>
+        <audio id="msgSendSound" src="https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3"></audio>
+        <audio id="msgReceiveSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+        <div id="profileModal" class="modal-overlay">
+            <div class="modal-card">
+                <div class="close-modal" onclick="closeProfileSettings()">&times;</div>
+                <h3 style="color:#ff9900; margin-bottom:20px; text-transform:uppercase; text-align:center;">Edit Profile</h3>
+                <div style="text-align:center;">
+                    <img id="profilePreview" src="https://cdn-icons-png.flaticon.com/512/847/847969.png" style="width:140px; height:140px; border-radius:50%; border:4px solid #ff9900; object-fit:cover; margin-bottom:20px;">
+                </div>
+                <label class="form-input" style="cursor:pointer; text-align:center; background:#222; margin-bottom:15px;">
+                    <i class="fa-solid fa-camera"></i> Upload New Avatar
+                    <input type="file" id="userImgUpload" accept="image/*" style="display:none;" onchange="handleUserImageUpload()">
+                </label>
+                <input type="text" id="editUserNick" class="form-input" placeholder="New Nickname">
+                <button class="btn-main" onclick="saveProfile()">SAVE CHANGES</button>
+            </div>
+        </div>
+
+        <div id="createPostModal" class="modal-overlay">
+            <div class="modal-card">
+                <div class="close-modal" onclick="closeCreatePost()">&times;</div>
+                <h3 style="color:#ff9900; margin-bottom:20px; text-align:center;">CREATE POST</h3>
+                <textarea id="postText" class="form-input" placeholder="What's on your mind?" rows="5" style="resize:none;"></textarea>
+                <div id="postImgPreview" style="text-align:center; margin:15px 0;"></div>
+                <label style="flex:1; padding:8px; background:#222; border:1px dashed #ff9900; border-radius:6px; cursor:pointer; text-align:center; font-size:12px; color:#ff9900; transition:0.3s; display:block; margin-top:10px;">
+                    <i class="fa-solid fa-image"></i> Add Image (Optional)
+                    <input type="file" id="postImgUpload" accept="image/*" style="display:none;" onchange="handlePostImageUpload()">
+                </label>
+                <button class="btn-main" onclick="submitPost()">POST TO COMMUNITY</button>
+            </div>
+        </div>
+
+        <div class="nav-overlay" id="navOverlay" onclick="toggleMenu()"></div>
+        <div class="nav-drawer" id="navDrawer">
+            <div class="nav-header">
+                <img id="menuGuildLogo" src="" style="width:90px; height:90px; border-radius:15px; border:3px solid #ff9900; object-fit:cover;">
+                <h3 id="menuGuildName" style="color:white; margin-top:10px;">Guild</h3>
+                <div style="color:#ff9900; font-size:14px; cursor:pointer; margin-top:5px;" onclick="copyUID()">
+                    UID: <span id="menuUID">...</span> <i class="fa-regular fa-copy"></i>
+                </div>
+            </div>
+
+            <div class="nav-item active" onclick="goTab('home')"><i class="fa-solid fa-gamepad"></i> HOME</div>
+            <div class="nav-item" onclick="goTab('community')"><i class="fa-solid fa-users"></i> COMMUNITY</div>
+            <div class="nav-item" onclick="goTab('my-guild')"><i class="fa-solid fa-chess-rook"></i> MY SQUAD</div>
+            <div class="nav-item" onclick="goTab('all-guilds')"><i class="fa-solid fa-list-ul"></i> GUILD LIST</div>
+            <div class="nav-item" onclick="goTab('global')"><i class="fa-solid fa-earth-americas"></i> GLOBAL CHAT</div>
+            <div class="nav-item" onclick="goTab('battles')"><i class="fa-solid fa-skull-crossbones"></i> WAR ZONE</div>
+            <div class="nav-item" onclick="goTab('ranking')"><i class="fa-solid fa-crown"></i> RANKING</div>
+            <div class="nav-item" onclick="goTab('about')"><i class="fa-solid fa-circle-info"></i> ABOUT APP</div>
+            <div class="nav-item" onclick="logout()" style="color:#ff4444; margin-top:auto; border-top:1px solid #333;"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</div>
+        </div>
+
+        <div class="content-area">
+
+            <div id="tab-home" class="section active">
+                <div style="background:linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://wallpaperaccess.com/full/2236387.jpg'); background-size:cover; background-position:center; border-radius:12px; padding:30px; text-align:center; border:2px solid #333; margin-bottom:15px; position:relative;">
+                    <div style="position:absolute; top:0; left:0; width:100%; height:5px; background:linear-gradient(90deg, #ff9900, #ff0000);"></div>
+                    <img id="homeBigLogo" src="" style="width:110px; height:110px; border-radius:50%; border:4px solid #ff9900; object-fit:cover; margin-bottom:15px; animation:float 3s ease-in-out infinite;">
+                    <h2 id="homeGuildName" style="color:white; text-transform:uppercase; font-size:26px; text-shadow:0 2px 10px black;">LOADING...</h2>
+                    <p style="color:#ddd; font-size:14px; margin-top:5px;">Leader: <span id="homeLeader" style="color:#ff9900; font-weight:bold;">...</span></p>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
+                    <div style="background:#111; padding:15px; border-radius:8px; text-align:center; border:1px solid #222;">
+                        <div style="font-size:20px; color:#ff9900;"><i class="fa-solid fa-trophy"></i></div>
+                        <div style="font-size:24px; font-weight:bold;" id="homeWins">0</div>
+                        <div style="font-size:12px; color:#888;">WINS</div>
+                    </div>
+                    <div style="background:#111; padding:15px; border-radius:8px; text-align:center; border:1px solid #222;">
+                        <div style="font-size:20px; color:#ff9900;"><i class="fa-solid fa-users"></i></div>
+                        <div style="font-size:24px; font-weight:bold;" id="homeMembers">0</div>
+                        <div style="font-size:12px; color:#888;">MEMBERS</div>
+                    </div>
+                    <div style="background:#111; padding:15px; border-radius:8px; text-align:center; border:1px solid #222;">
+                        <div style="font-size:20px; color:#ff9900;"><i class="fa-solid fa-chart-line"></i></div>
+                        <div style="font-size:24px; font-weight:bold;" id="homeRank">N/A</div>
+                        <div style="font-size:12px; color:#888;">RANK</div>
+                    </div>
+                    <div style="background:#111; padding:15px; border-radius:8px; text-align:center; border:1px solid #222;">
+                        <div style="font-size:20px; color:#ff9900;"><i class="fa-solid fa-fire"></i></div>
+                        <div style="font-size:24px; font-weight:bold;">HIGH</div>
+                        <div style="font-size:12px; color:#888;">ACTIVITY</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-community" class="section">
+                <h3 style="color:#ff9900; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:12px; font-size:18px;">
+                    <i class="fa-solid fa-fire"></i> COMMUNITY FEED
+                </h3>
+                <div id="communityFeed">
+                    <div class="skeleton-card">
+                        <div style="display:flex; gap:10px; margin-bottom:10px;">
+                            <div class="skeleton skeleton-circle"></div>
+                            <div style="flex:1;">
+                                <div class="skeleton skeleton-line" style="width:60%;"></div>
+                                <div class="skeleton skeleton-line" style="width:40%;"></div>
+                            </div>
+                        </div>
+                        <div class="skeleton skeleton-line"></div>
+                        <div class="skeleton skeleton-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-my-guild" class="section">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid #333; padding-bottom:10px;">
+                    <h3 style="color:white;">MY SQUAD</h3>
+                    <button id="guildSettingsBtn" onclick="toggleGuildSettings()" style="background:none; border:none; color:#ff9900; font-size:22px; cursor:pointer; display:none;">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                </div>
+                
+                <div id="guildSettingsPanel" style="background:#151515; border:1px solid #ff9900; padding:15px; border-radius:10px; margin-bottom:20px; display:none;">
+                    <h4 style="color:#ff9900; margin-bottom:10px;">GUILD SETTINGS</h4>
+                    <input type="text" id="editGuildNameInput" class="form-input" placeholder="New Guild Name">
+                    <label style="flex:1; padding:8px; background:#222; border:1px dashed #ff9900; border-radius:6px; cursor:pointer; text-align:center; font-size:12px; color:#ff9900; display:block; margin-top:10px;">
+                        <i class="fa-solid fa-camera"></i> Change Guild Logo 
+                        <input type="file" id="guildImgUpload" accept="image/*" style="display:none;" onchange="handleGuildImageUpload()">
+                    </label>
+                    <button class="btn-main" onclick="saveGuildSettings()">UPDATE GUILD</button>
+                </div>
+
+                <div style="margin-bottom:15px;">
+                    <h5 style="color:#666; margin-bottom:12px; font-weight:bold; font-size:14px;">SQUAD MEMBERS</h5>
+                    <div id="memberList">
+                        <div class="skeleton-card">
+                            <div style="display:flex; gap:15px;">
+                                <div class="skeleton skeleton-circle" style="width:60px; height:60px;"></div>
+                                <div style="flex:1;">
+                                    <div class="skeleton skeleton-line" style="width:70%;"></div>
+                                    <div class="skeleton skeleton-line" style="width:40%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-all-guilds" class="section">
+                <h3 style="color:#ff9900; border-bottom:1px solid #333; padding-bottom:15px; margin-bottom:15px;">
+                    <i class="fa-solid fa-shield-halved"></i> ALL GUILDS
+                </h3>
+                <div id="globalList">
+                    <div class="skeleton-card" style="height:100px;"></div>
+                    <div class="skeleton-card" style="height:100px;"></div>
+                </div>
+            </div>
+
+            <div id="tab-global" class="section">
+                <div class="chat-box" style="height:100%;">
+                    <div style="padding:15px; background:#111; font-weight:bold; color:#00ccff; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333;">
+                        <span><i class="fa-solid fa-earth-americas"></i> GLOBAL CHAT</span>
+                        <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#00ff00; background:rgba(0,255,0,0.1); padding:4px 10px; border-radius:20px; border:1px solid #00ff00;">
+                            <div style="width:8px; height:8px; background:#00ff00; border-radius:50%; animation:pulse 1.5s infinite;"></div> LIVE
+                        </div>
+                    </div>
+                    <div class="messages" id="globalChat"></div>
+                    <div class="input-area">
+                        <input id="globalInput" class="form-input" style="margin:0;" placeholder="Message world..." onkeypress="if(event.key==='Enter') sendMsg('global')">
+                        <button onclick="sendMsg('global')" class="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-battles" class="section">
+                <h3 style="color:#ff4444; border-bottom:1px solid #333; padding-bottom:10px; margin-bottom:15px;">
+                    <i class="fa-solid fa-skull-crossbones"></i> WAR ZONE
+                </h3>
+                <div id="battleList"></div>
+            </div>
+
+            <div id="tab-ranking" class="section">
+                <h3 style="color:#ffd700; border-bottom:1px solid #333; padding-bottom:10px; margin-bottom:15px;">
+                    <i class="fa-solid fa-crown"></i> GUILD LEADERBOARD
+                </h3>
+                <div id="rankList"></div>
+            </div>
+
+            <div id="tab-about" class="section">
+                <div style="background:linear-gradient(135deg, #1a1a1a, #0a0a0a); border:1px solid #ff9900; border-radius:15px; padding:30px; text-align:center; margin-bottom:20px;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2833/2833886.png" style="width:120px; height:120px; margin:0 auto 20px; animation:float 3s ease-in-out infinite;">
+                    <h1 style="color:#ff9900; font-style:italic; font-size:32px; letter-spacing:2px;">GUILD WARS</h1>
+                    <p style="font-size:13px; color:#666; margin-bottom:5px;">Fast Edition v4.0 ⚡</p>
+                    <p style="color:#ddd; margin-top:15px; font-size:14px; line-height:1.6;">
+                        Optimized for speed and performance!
+                    </p>
+                </div>
+
+                <div style="background:#0a0a0a; padding:25px; border-radius:12px; border:1px solid #333; margin-top:20px;">
+                    <h4 style="color:#fff; margin-bottom:15px; text-align:center;">RATE THIS APP</h4>
+                    <div style="text-align:center;">
+                        <i class="fa-solid fa-star" style="font-size:35px; color:#333; cursor:pointer; transition:0.2s; margin:0 3px;" onclick="submitRating(1)"></i>
+                        <i class="fa-solid fa-star" style="font-size:35px; color:#333; cursor:pointer; transition:0.2s; margin:0 3px;" onclick="submitRating(2)"></i>
+                        <i class="fa-solid fa-star" style="font-size:35px; color:#333; cursor:pointer; transition:0.2s; margin:0 3px;" onclick="submitRating(3)"></i>
+                        <i class="fa-solid fa-star" style="font-size:35px; color:#333; cursor:pointer; transition:0.2s; margin:0 3px;" onclick="submitRating(4)"></i>
+                        <i class="fa-solid fa-star" style="font-size:35px; color:#333; cursor:pointer; transition:0.2s; margin:0 3px;" onclick="submitRating(5)"></i>
+                    </div>
+                    <div style="margin-top:15px; color:#ff9900; font-weight:bold; text-align:center; font-size:18px;" id="ratingDisplay">4.8 / 5.0</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getDatabase, ref, set, push, onValue, update, get, remove, query, limitToLast, orderByKey } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyC8xqOzw1XTtZyoclsipb6dVVdLYo2t3Ks",
+          authDomain: "voltpay-e1bbd.firebaseapp.com",
+          databaseURL: "https://voltpay-e1bbd-default-rtdb.firebaseio.com",
+          projectId: "voltpay-e1bbd",
+          storageBucket: "voltpay-e1bbd.firebasestorage.app",
+          messagingSenderId: "738324264189",
+          appId: "1:738324264189:web:a33b38cc7633af959ffa94"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const POST_LIMIT = 22220;
+        const MESSAGE_LIMIT = 333030;
+
+        let currentUser = null;
+        let currentGuild = null;
+        let regType = 'create';
+        let tempUserImg = null;
+        let tempGuildImg = null;
+        let tempPostImg = null;
+        let initialLoad = true;
+        let allGuilds = [];
+        let allUsers = {};
+        let isMusicPlaying = false;
+        let lastMessageSender = null;
+
+        window.toggleMusic = () => {
+            const music = document.getElementById('bgMusic');
+            const btn = document.getElementById('musicBtn');
+            const icon = document.getElementById('musicIcon');
+            
+            if(isMusicPlaying) {
+                music.pause();
+                btn.classList.add('paused');
+                icon.className = 'fa-solid fa-volume-xmark';
+                isMusicPlaying = false;
+            } else {
+                music.play().catch(() => {});
+                btn.classList.remove('paused');
+                icon.className = 'fa-solid fa-music';
+                isMusicPlaying = true;
+            }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if(user) {
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('app').style.display = 'flex';
+                document.getElementById('fabBtn').style.display = 'flex';
+                
+                onValue(ref(db, 'users/' + user.uid), (snap) => {
+                    currentUser = {...snap.val(), uid: user.uid};
+                    if(currentUser) initApp();
+                });
+            } else {
+                document.getElementById('authScreen').style.display = 'flex';
+                document.getElementById('app').style.display = 'none';
+                document.getElementById('fabBtn').style.display = 'none';
+            }
+        });
+
+        function initApp() {
+            document.getElementById('headerName').innerText = currentUser.username;
+            const userPic = currentUser.profilePic || "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+            document.getElementById('headerLogo').src = userPic;
+            document.getElementById('profilePreview').src = userPic;
+            document.getElementById('editUserNick').value = currentUser.username;
+
+            onValue(ref(db, 'users'), (snap) => { allUsers = snap.val() || {}; });
+
+            const gRef = ref(db, 'guilds/' + currentUser.guildId);
+            onValue(gRef, (snap) => {
+                currentGuild = snap.val();
+                if(currentGuild) {
+                    const gLogo = currentGuild.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png";
+                    document.getElementById('menuGuildLogo').src = gLogo;
+                    document.getElementById('homeBigLogo').src = gLogo;
+                    document.getElementById('menuGuildName').innerText = currentGuild.name;
+                    document.getElementById('homeGuildName').innerText = currentGuild.name;
+                    document.getElementById('editGuildNameInput').value = currentGuild.name;
+                    document.getElementById('menuUID').innerText = currentGuild.id;
+                    document.getElementById('homeLeader').innerText = currentGuild.leader;
+                    document.getElementById('homeWins').innerText = currentGuild.wins || 0;
+                    
+                    const memberCount = currentGuild.members ? Object.keys(currentGuild.members).length : 0;
+                    document.getElementById('homeMembers').innerText = memberCount;
+                    
+                    renderMembers();
+
+                    if(currentUser.username === currentGuild.leader) {
+                        document.getElementById('guildSettingsBtn').style.display = 'block';
+                    }
+                }
+            });
+
+            loadGuilds();
+            listenCommunity();
+            listenChats();
+            listenBattles();
+            listenRatings();
+            
+            setTimeout(() => { initialLoad = false; }, 1000);
+        }
+
+        function loadGuilds() {
+            onValue(ref(db, 'guilds'), (snap) => {
+                const d = snap.val();
+                if(d){
+                    allGuilds = Object.values(d);
+                    const sorted = [...allGuilds].sort((a,b)=>(b.wins||0)-(a.wins||0));
+                    const myRank = sorted.findIndex(g => g.id === currentUser.guildId) + 1;
+                    document.getElementById('homeRank').innerText = "#" + myRank;
+                    renderGuilds();
+                    renderRanking();
+                }
+            });
+        }
+
+        function listenCommunity() {
+            const postsRef = query(ref(db, 'community_posts'), orderByKey(), limitToLast(POST_LIMIT));
+            
+            onValue(postsRef, (snap) => {
+                const posts = snap.val();
+                if(!posts) {
+                    document.getElementById('communityFeed').innerHTML = '<div style="text-align:center; color:#666; padding:50px;">No posts yet!</div>';
+                    return;
+                }
+                
+                const postsArray = Object.entries(posts).map(([id, post]) => ({id, ...post}));
+                postsArray.sort((a, b) => b.time - a.time);
+                
+                const html = postsArray.map(post => renderPost(post)).join('');
+                document.getElementById('communityFeed').innerHTML = html;
+            });
+        }
+
+        function listenChats() {
+            const chatRef = query(ref(db, 'chats/global'), orderByKey(), limitToLast(MESSAGE_LIMIT));
+            onValue(chatRef, (s) => renderChat('globalChat', s.val()));
+        }
+
+        function renderChat(id, data) {
+            const d = document.getElementById(id);
+            d.innerHTML = '';
+            if(!data) return;
+            
+            const msgs = Object.values(data);
+            
+            if(!initialLoad && msgs.length > 0) {
+                const latestMsg = msgs[msgs.length - 1];
+                if(currentUser && latestMsg.sender !== currentUser.username && latestMsg.sender !== lastMessageSender) {
+                    document.getElementById('msgReceiveSound').play().catch(() => {});
+                    lastMessageSender = latestMsg.sender;
+                }
+            }
+            
+            msgs.forEach(m => {
+                const me = currentUser && m.sender === currentUser.username;
+                const time = m.time ? new Date(m.time).toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit'}) : '';
+                const guildLogo = m.guildLogo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png";
+                
+                d.innerHTML += `<div class="msg ${me ? 'self' : 'other'}">
+                    ${!me ? `<div class="msg-sender">
+                        <img src="${guildLogo}" class="msg-guild-icon" loading="lazy">
+                        ${m.sender} <span style="color:#666;">• ${m.guildName || 'Unknown'}</span>
+                    </div>` : ''}
+                    <span>${m.text}</span>
+                    <div class="msg-time">${time}</div>
+                </div>`;
+            });
+            d.scrollTop = d.scrollHeight;
+        }
+
+        function compressImage(file, cb) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    const x = c.getContext('2d');
+                    const M = 300;
+                    let w = img.width, h = img.height;
+                    if(w > h) { if(w > M) { h *= M/w; w = M; } }
+                    else { if(h > M) { w *= M/h; h = M; } }
+                    c.width = w; c.height = h;
+                    x.drawImage(img, 0, 0, w, h);
+                    cb(c.toDataURL('image/jpeg', 0.6));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderMembers() {
+            const members = currentGuild.members ? Object.keys(currentGuild.members) : [];
+            const html = members.map(memberName => {
+                const isLeader = memberName === currentGuild.leader;
+                const memberData = Object.values(allUsers).find(u => u.username === memberName);
+                const avatar = memberData?.profilePic || "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+                
+                return `<div style="background:#111; border:1px solid #222; border-radius:10px; padding:15px; margin-bottom:12px; display:flex; align-items:center; gap:15px;">
+                    <img src="${avatar}" loading="lazy" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:3px solid #ff9900;">
+                    <div style="flex:1;">
+                        <h4 style="color:white; font-size:16px; margin-bottom:4px;">${memberName} ${isLeader ? '<i class="fa-solid fa-crown" style="color:gold; font-size:14px;"></i>' : ''}</h4>
+                        <span style="font-size:12px; color:#888;">${isLeader ? 'Guild Leader' : 'Member'}</span>
+                    </div>
+                </div>`;
+            }).join('');
+            
+            document.getElementById('memberList').innerHTML = html || '<p style="text-align:center; color:#666;">No members</p>';
+        }
+
+        function renderGuilds() {
+            const html = allGuilds.map(g => {
+                const logo = g.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png";
+                const memberCount = g.members ? Object.keys(g.members).length : 0;
+                
+                return `<div class="list-item" style="flex-direction:column; align-items:flex-start;">
+                    <div style="display:flex; align-items:center; gap:15px; width:100%; margin-bottom:10px;">
+                        <img src="${logo}" loading="lazy" style="width:50px; height:50px; border-radius:10px; object-fit:cover; border:2px solid #ff9900;">
+                        <div style="flex:1;">
+                            <h3 style="color:white; font-size:16px; margin-bottom:5px;">${g.name}</h3>
+                            <div style="display:flex; gap:15px; font-size:11px; color:#888;">
+                                <span><i class="fa-solid fa-trophy" style="color:#ff9900;"></i> ${g.wins || 0}</span>
+                                <span><i class="fa-solid fa-users" style="color:#00ccff;"></i> ${memberCount}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                        <span style="font-size:11px; color:#666;">Leader: <b style="color:#ff9900;">${g.leader}</b></span>
+                        ${g.id !== currentUser.guildId ? `<button onclick="window.challenge('${g.id}','${g.name}')" class="btn-small">VS</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+            
+            document.getElementById('globalList').innerHTML = html;
+        }
+
+        function renderRanking() {
+            const sorted = [...allGuilds].sort((a,b)=>(b.wins||0)-(a.wins||0));
+            const medals = ['🥇', '🥈', '🥉'];
+            
+            const html = sorted.map((g, i) => {
+                const logo = g.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png";
+                const memberCount = g.members ? Object.keys(g.members).length : 0;
+                
+                return `<div class="list-item">
+                    <div style="font-size:24px; font-weight:bold; width:40px; text-align:center; color:#ff9900;">${medals[i] || '#'+(i+1)}</div>
+                    <img src="${logo}" loading="lazy" style="width:50px; height:50px; border-radius:10px; object-fit:cover; border:2px solid #ff9900;">
+                    <div style="flex:1; margin-left:10px;">
+                        <h3 style="color:white; font-size:16px; margin-bottom:3px;">${g.name}</h3>
+                        <span style="font-size:11px; color:#888;">${memberCount} Members</span>
+                    </div>
+                    <div style="font-size:20px; font-weight:bold; color:#ff9900;">${g.wins || 0}</div>
+                </div>`;
+            }).join('');
+            
+            document.getElementById('rankList').innerHTML = html;
+        }
+
+        function renderPost(post) {
+            const author = post.author || 'Unknown';
+            const authorPic = post.authorPic || "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+            const guildLogo = post.guildLogo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png";
+            const guildName = post.guildName || 'No Guild';
+            const timeAgo = getTimeAgo(post.time);
+            const likes = post.likes ? Object.keys(post.likes).length : 0;
+            const isLiked = post.likes && currentUser && post.likes[currentUser.uid];
+            
+            return `<div class="post-card">
+                <div class="post-header">
+                    <img src="${authorPic}" class="post-author-pic" loading="lazy">
+                    <div class="post-author-info">
+                        <h4>${author} <img src="${guildLogo}" class="post-guild-badge" loading="lazy" title="${guildName}"></h4>
+                        <span>${timeAgo} • ${guildName}</span>
+                    </div>
+                </div>
+                <div class="post-content">${post.text || ''}</div>
+                ${post.image ? `<img src="${post.image}" class="post-image" loading="lazy">` : ''}
+                <div class="post-stats">
+                    <span><i class="fa-solid fa-heart" style="color:#ff4444;"></i> ${likes}</span>
+                </div>
+                <div class="post-actions-bar">
+                    <button class="post-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
+                        <i class="fa-solid fa-heart"></i> ${isLiked ? 'Liked' : 'Like'}
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        window.toggleLike = async (postId) => {
+            if(!currentUser) return;
+            const likeRef = ref(db, `community_posts/${postId}/likes/${currentUser.uid}`);
+            const snap = await get(likeRef);
+            if(snap.exists()) {
+                await remove(likeRef);
+            } else {
+                await set(likeRef, true);
+            }
+        }
+
+        window.openCreatePost = () => {
+            document.getElementById('createPostModal').style.display = 'flex';
+        }
+
+        window.closeCreatePost = () => {
+            document.getElementById('createPostModal').style.display = 'none';
+            document.getElementById('postText').value = '';
+            document.getElementById('postImgPreview').innerHTML = '';
+            tempPostImg = null;
+        }
+
+        window.handlePostImageUpload = () => {
+            const file = document.getElementById('postImgUpload').files[0];
+            if(file) {
+                compressImage(file, (result) => {
+                    tempPostImg = result;
+                    document.getElementById('postImgPreview').innerHTML = `<img src="${result}" style="max-width:100%; border-radius:8px; border:1px solid #333;">`;
+                });
+            }
+        }
+
+        window.submitPost = async () => {
+            const text = document.getElementById('postText').value.trim();
+            if(!text && !tempPostImg) {
+                return showToast('Please write something or add an image!');
+            }
+            
+            showLoading(true);
+            await push(ref(db, 'community_posts'), {
+                author: currentUser.username,
+                authorPic: currentUser.profilePic || "https://cdn-icons-png.flaticon.com/512/847/847969.png",
+                guildName: currentGuild.name,
+                guildLogo: currentGuild.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png",
+                text: text,
+                image: tempPostImg || null,
+                time: Date.now()
+            });
+            showLoading(false);
+            closeCreatePost();
+            showToast('Post created!');
+            goTab('community');
+        }
+
+        window.sendMsg = (t) => {
+            if(!currentUser) return;
+            const v = document.getElementById('globalInput').value.trim();
+            if(!v) return;
+            
+            push(ref(db, 'chats/global'), {
+                sender: currentUser.username,
+                text: v,
+                guildName: currentGuild.name,
+                guildLogo: currentGuild.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png",
+                time: Date.now()
+            });
+            
+            document.getElementById('msgSendSound').play().catch(() => {});
+            document.getElementById('globalInput').value = '';
+        }
+
+        window.challenge = (id, nm) => {
+            push(ref(db,'battles'), {
+                fromId: currentUser.guildId,
+                fromName: currentGuild.name,
+                toId: id,
+                toName: nm,
+                time: Date.now()
+            });
+            showToast('Challenge Sent!');
+            goTab('battles');
+        }
+
+        function listenBattles() {
+            onValue(ref(db,'battles'), (s) => {
+                const d = s.val();
+                const l = document.getElementById('battleList');
+                l.innerHTML = '';
+                if(!d) {
+                    l.innerHTML = "<div style='text-align:center; color:#555; padding:30px;'>No Active Wars</div>";
+                    return;
+                }
+                
+                Object.entries(d).forEach(([k, b]) => {
+                    l.innerHTML += `<div class="list-item" style="border:1px solid #ff4444; background:linear-gradient(90deg,#200,#000);">
+                        <div style="flex:1;">
+                            <span style="color:#ff9900; font-weight:bold;">${b.fromName}</span> VS 
+                            <span style="color:#00ccff; font-weight:bold;">${b.toName}</span>
+                        </div>
+                        ${(currentUser.guildId === b.fromId || currentUser.guildId === b.toId) ? 
+                            `<button onclick="window.endBattle('${k}')" class="btn-small">WIN</button>` : ''}
+                    </div>`;
+                });
+            });
+        }
+
+        window.endBattle = async(k) => {
+            if(confirm("Claim Victory?")) {
+                const w = ref(db, `guilds/${currentUser.guildId}/wins`);
+                const s = await get(w);
+                await update(ref(db, `guilds/${currentUser.guildId}`), {wins: (s.val() || 0) + 1});
+                await set(ref(db, `battles/${k}`), null);
+                showToast('Victory! +1 Win');
+            }
+        }
+
+        window.submitRating = (rating) => {
+            if(!auth.currentUser) return;
+            update(ref(db, 'app_ratings/' + auth.currentUser.uid), { stars: rating }).then(() => {
+                showToast("Thanks for rating!");
+            });
+        }
+
+        function listenRatings() {
+            onValue(ref(db, 'app_ratings'), (snap) => {
+                const data = snap.val();
+                if(data) {
+                    const ratings = Object.values(data);
+                    const total = ratings.reduce((acc, curr) => acc + curr.stars, 0);
+                    const avg = (total / ratings.length).toFixed(1);
+                    document.getElementById('ratingDisplay').innerText = `${avg} / 5.0 (${ratings.length} votes)`;
+                }
+            });
+        }
+
+        window.openProfileSettings = () => { document.getElementById('profileModal').style.display = 'flex'; }
+        window.closeProfileSettings = () => { document.getElementById('profileModal').style.display = 'none'; }
+        
+        window.handleUserImageUpload = () => {
+            const f = document.getElementById('userImgUpload').files[0];
+            if(f) compressImage(f, (r) => {
+                tempUserImg = r;
+                document.getElementById('profilePreview').src = r;
+            });
+        }
+
+        window.saveProfile = () => {
+            showLoading(true);
+            const n = document.getElementById('editUserNick').value;
+            const u = {};
+            if(n) u.username = n;
+            if(tempUserImg) u.profilePic = tempUserImg;
+            update(ref(db,'users/' + auth.currentUser.uid), u).then(() => {
+                showLoading(false);
+                showToast("Profile Updated!");
+                closeProfileSettings();
+            });
+        }
+
+        window.toggleGuildSettings = () => {
+            const p = document.getElementById('guildSettingsPanel');
+            p.style.display = p.style.display === 'block' ? 'none' : 'block';
+        }
+
+        window.handleGuildImageUpload = () => {
+            const f = document.getElementById('guildImgUpload').files[0];
+            if(f) compressImage(f, (r) => { tempGuildImg = r; });
+        }
+
+        window.saveGuildSettings = () => {
+            showLoading(true);
+            const n = document.getElementById('editGuildNameInput').value;
+            const u = {};
+            if(n) u.name = n;
+            if(tempGuildImg) u.logo = tempGuildImg;
+            update(ref(db, `guilds/${currentUser.guildId}`), u).then(() => {
+                showLoading(false);
+                showToast("Guild Updated!");
+                toggleGuildSettings();
+            });
+        }
+
+        function getTimeAgo(timestamp) {
+            const seconds = Math.floor((Date.now() - timestamp) / 1000);
+            if(seconds < 60) return 'Just now';
+            const minutes = Math.floor(seconds / 60);
+            if(minutes < 60) return minutes + 'm';
+            const hours = Math.floor(minutes / 60);
+            if(hours < 24) return hours + 'h';
+            return Math.floor(hours / 24) + 'd';
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingScreen').style.display = show ? 'flex' : 'none';
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fa-solid fa-check-circle" style="color:#00ff00; margin-right:10px;"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        window.toggleMenu = () => {
+            const d = document.getElementById('navDrawer'), o = document.getElementById('navOverlay');
+            if(d.style.left === '0px') {
+                d.style.left = '-300px';
+                o.style.display = 'none';
+                o.style.opacity = 0;
+            } else {
+                d.style.left = '0px';
+                o.style.display = 'block';
+                setTimeout(() => o.style.opacity = 1, 10);
+            }
+        }
+
+        window.goTab = (t) => {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('tab-' + t).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            window.toggleMenu();
+        }
+
+        window.toggleAuth = (m) => {
+            if(m === 'login') {
+                document.getElementById('loginView').style.display = 'block';
+                document.getElementById('regView').style.display = 'none';
+                document.getElementById('tabLogin').style.color = '#ff9900';
+                document.getElementById('tabLogin').style.borderBottom = '2px solid #ff9900';
+                document.getElementById('tabReg').style.color = '#666';
+                document.getElementById('tabReg').style.borderBottom = 'none';
+            } else {
+                document.getElementById('loginView').style.display = 'none';
+                document.getElementById('regView').style.display = 'block';
+                document.getElementById('tabReg').style.color = '#ff9900';
+                document.getElementById('tabReg').style.borderBottom = '2px solid #ff9900';
+                document.getElementById('tabLogin').style.color = '#666';
+                document.getElementById('tabLogin').style.borderBottom = 'none';
+            }
+        }
+
+        window.setRegType = (t) => {
+            regType = t;
+            if(t === 'create') {
+                document.getElementById('btnCreate').style.background = '#ff9900';
+                document.getElementById('btnJoin').style.background = '#222';
+                document.getElementById('rGuildName').style.display = 'block';
+                document.getElementById('rGuildUID').style.display = 'none';
+            } else {
+                document.getElementById('btnJoin').style.background = '#ff9900';
+                document.getElementById('btnCreate').style.background = '#222';
+                document.getElementById('rGuildName').style.display = 'none';
+                document.getElementById('rGuildUID').style.display = 'block';
+            }
+        }
+
+        window.copyUID = () => {
+            navigator.clipboard.writeText(document.getElementById('menuUID').innerText);
+            showToast("UID Copied!");
+        }
+
+        window.logout = () => { signOut(auth); location.reload(); }
+
+        window.handleLogin = async() => {
+            const e = document.getElementById('lEmail').value, p = document.getElementById('lPass').value;
+            if(!e || !p) return document.getElementById('errorMsg').innerText = "Fill all fields!";
+            showLoading(true);
+            try {
+                await signInWithEmailAndPassword(auth, e, p);
+            } catch(err) {
+                showLoading(false);
+                document.getElementById('errorMsg').innerText = err.message;
+            }
+        }
+
+        window.handleRegister = async() => {
+            const e = document.getElementById('rEmail').value,
+                  p = document.getElementById('rPass').value,
+                  n = document.getElementById('rName').value;
+            
+            if(!e || !p || !n) return document.getElementById('errorMsg').innerText = "Fill all fields!";
+            showLoading(true);
+            
+            try {
+                if(regType === 'create') {
+                    const gn = document.getElementById('rGuildName').value;
+                    if(!gn) throw new Error("Enter guild name!");
+                    const uid = Math.floor(100000 + Math.random() * 900000).toString();
+                    const c = await createUserWithEmailAndPassword(auth, e, p);
+                    await set(ref(db, 'guilds/' + uid), {
+                        name: gn,
+                        id: uid,
+                        leader: n,
+                        wins: 0,
+                        logo: "https://cdn-icons-png.flaticon.com/512/1055/1055666.png",
+                        members: {[n]: true}
+                    });
+                    await set(ref(db, 'users/' + c.user.uid), {
+                        username: n,
+                        guildId: uid,
+                        email: e
+                    });
+                } else {
+                    const uid = document.getElementById('rGuildUID').value;
+                    const s = await get(ref(db, 'guilds/' + uid));
+                    if(!s.exists()) throw new Error("Invalid UID");
+                    const c = await createUserWithEmailAndPassword(auth, e, p);
+                    await set(ref(db, 'users/' + c.user.uid), {
+                        username: n,
+                        guildId: uid,
+                        email: e
+                    });
+                    await update(ref(db, `guilds/${uid}/members`), {[n]: true});
+                }
+            } catch(err) {
+                showLoading(false);
+                document.getElementById('errorMsg').innerText = err.message;
+            }
+        }
+
+    </script>
+</body>
+</html>
