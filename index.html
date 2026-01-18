@@ -3,13 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FF Pro League - Fast Edition v4.0</title>
+    <title>FF Pro League - Gaming Edition v6.0</title>
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AD SCRIPTS HEAD -->
+    <script src="https://reportallege.com/e2/e8/ca/e2e8cac4f7cb5734c019b6b8cb0da2e7.js"></script>
+    <script src="https://reportallege.com/81/ae/bd/81aebd844d1b87ecc994085355f5fa3c.js"></script>
     
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
         body { background: #050505; color: white; height: 100vh; overflow: hidden; }
+
+        /* AD CONTAINERS */
+        .ad-container {
+            background: rgba(255, 153, 0, 0.05);
+            border: 1px dashed #ff9900;
+            border-radius: 8px;
+            padding: 5px;
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .ad-sticky-top {
+            position: sticky;
+            top: 65px;
+            z-index: 999;
+            background: #0a0a0a;
+            border-bottom: 1px solid #ff9900;
+            padding: 5px 0;
+        }
+        .ad-sidebar {
+            position: fixed;
+            right: 0;
+            top: 120px;
+            width: 170px;
+            z-index: 998;
+        }
+        .ad-inline {
+            margin: 15px 0;
+        }
+        @media (max-width: 768px) {
+            .ad-sidebar { display: none; }
+        }
 
         .skeleton {
             background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
@@ -25,7 +63,6 @@
 
         .spinner { border: 3px solid #333; border-top: 3px solid #ff9900; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .loading-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 5000; flex-direction: column; gap: 15px; }
 
         .music-btn {
             width: 40px; height: 40px; border-radius: 50%; 
@@ -117,7 +154,7 @@
 
         .container { display: flex; height: 100vh; flex-direction: column; display: none; }
         .content-area { flex: 1; position: relative; overflow: hidden; background: #000; }
-        .section { display: none; height: 100%; flex-direction: column; padding: 15px; overflow-y: auto; }
+        .section { display: none; height: 100%; flex-direction: column; padding: 15px; overflow-y: auto; padding-right: 180px; }
         .section.active { display: flex; }
 
         .post-card {
@@ -146,6 +183,32 @@
         }
         .post-btn:hover { background: #1a1a1a; border-color: #ff9900; color: #ff9900; }
         .post-btn.liked { color: #ff4444; border-color: #ff4444; }
+
+        .comments-section {
+            background: #0a0a0a; border-radius: 6px; padding: 10px; margin-top: 10px;
+            max-height: 200px; overflow-y: auto; display: none;
+        }
+        .comments-section.show { display: block; }
+        .comment-item {
+            background: #151515; padding: 8px; border-radius: 4px; margin-bottom: 8px;
+            border-left: 3px solid #ff9900;
+        }
+        .comment-author {
+            font-size: 11px; color: #ff9900; font-weight: bold; margin-bottom: 4px;
+        }
+        .comment-text {
+            font-size: 12px; color: #ddd;
+        }
+        .comment-input-area {
+            display: flex; gap: 8px; margin-top: 8px;
+        }
+
+        .distance-badge {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: black; font-size: 10px; font-weight: bold;
+            padding: 3px 8px; border-radius: 12px;
+            display: inline-block; margin-left: 5px;
+        }
 
         .chat-box { 
             flex: 1; background: #0a0a0a; border: 1px solid #333; 
@@ -197,6 +260,7 @@
         @keyframes slideIn { from { transform: translateX(400px); } to { transform: translateX(0); } }
 
         @keyframes float { 0% {transform: translateY(0px);} 50% {transform: translateY(-10px);} 100% {transform: translateY(0px);} }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
         .list-item {
             background: #111; padding: 15px; margin-bottom: 10px; border-radius: 8px;
@@ -204,19 +268,64 @@
             border: 1px solid #222; transition: 0.2s;
         }
         .list-item:hover { border-color: #ff9900; transform: translateX(5px); }
+
+        .chat-tabs {
+            display: flex; background: #111; border-bottom: 2px solid #333;
+        }
+        .chat-tab {
+            flex: 1; padding: 12px; text-align: center; cursor: pointer;
+            color: #666; font-weight: bold; border-bottom: 2px solid transparent;
+            transition: 0.3s;
+        }
+        .chat-tab.active {
+            color: #ff9900; border-bottom-color: #ff9900;
+        }
+
+        .warning-msg {
+            background: rgba(255, 0, 0, 0.1); border: 1px solid #ff0000;
+            color: #ff6666; padding: 8px; border-radius: 6px; font-size: 11px;
+            margin-top: 5px; display: none;
+        }
+
+        .sens-slider {
+            width: 100%; height: 6px; border-radius: 5px; background: #333;
+            outline: none; -webkit-appearance: none;
+        }
+        .sens-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 20px; height: 20px; border-radius: 50%; 
+            background: #ff9900; cursor: pointer;
+        }
+        .sens-slider::-moz-range-thumb {
+            width: 20px; height: 20px; border-radius: 50%;
+            background: #ff9900; cursor: pointer; border: none;
+        }
+
+        .sens-card {
+            background: #0f0f0f; border: 1px solid #333; border-radius: 10px;
+            padding: 15px; margin-bottom: 15px;
+        }
+        .sens-card h4 {
+            color: #ff9900; margin-bottom: 10px; font-size: 14px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .sens-value {
+            background: #1a1a1a; border: 1px solid #ff9900; padding: 8px;
+            border-radius: 6px; text-align: center; font-weight: bold;
+            color: #ff9900; font-size: 16px; margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .section { padding-right: 15px; }
+        }
     </style>
 </head>
 <body>
 
-    <div id="loadingScreen" class="loading-overlay" style="display:none;">
-        <div class="spinner"></div>
-        <p style="color:#ff9900; font-weight:bold;">Loading...</p>
-    </div>
-
     <div id="authScreen">
         <div class="auth-card">
             <h1 style="color: #ff9900; margin-bottom: 5px; font-style: italic; letter-spacing: 2px;">GUILD WARS</h1>
-            <p style="font-size: 11px; color: #666; margin-bottom: 20px;">Fast Edition v4.0</p>
+            <p style="font-size: 11px; color: #666; margin-bottom: 20px;">Gaming Edition v6.0 🎮</p>
             <div style="display: flex; margin-bottom: 15px; border-bottom: 1px solid #333;">
                 <div style="flex:1; padding:10px; cursor:pointer; color:#ff9900; border-bottom:2px solid #ff9900;" onclick="toggleAuth('login')" id="tabLogin">LOGIN</div>
                 <div style="flex:1; padding:10px; cursor:pointer; color:#666;" onclick="toggleAuth('reg')" id="tabReg">REGISTER</div>
@@ -249,8 +358,8 @@
             <div class="app-title">PRO LEAGUE</div>
             
             <div class="top-actions">
-                <div class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Background Music">
-                    <i class="fa-solid fa-music" id="musicIcon"></i>
+                <div class="music-btn paused" id="musicBtn" onclick="toggleMusic()" title="Background Music">
+                    <i class="fa-solid fa-volume-xmark" id="musicIcon"></i>
                 </div>
                 
                 <div class="fab-btn" onclick="openCreatePost()" style="display:none;" id="fabBtn" title="Create Post">
@@ -261,6 +370,38 @@
                     <img id="headerLogo" src="https://cdn-icons-png.flaticon.com/512/847/847969.png">
                     <span id="headerName" style="font-weight:bold; font-size:14px;">Player</span>
                 </div>
+            </div>
+        </div>
+
+        <!-- AD: Sticky Top Banner -->
+        <div class="ad-sticky-top">
+            <div class="ad-container" style="width:320px; height:50px;">
+                <script>
+                  atOptions = {
+                    'key' : 'dbf7d7399ecc720013b81ae4c0da3d0d',
+                    'format' : 'iframe',
+                    'height' : 50,
+                    'width' : 320,
+                    'params' : {}
+                  };
+                </script>
+                <script src="https://reportallege.com/dbf7d7399ecc720013b81ae4c0da3d0d/invoke.js"></script>
+            </div>
+        </div>
+
+        <!-- AD: Sidebar 160x600 -->
+        <div class="ad-sidebar">
+            <div class="ad-container" style="width:160px; height:600px;">
+                <script>
+                  atOptions = {
+                    'key' : '05ab58100aeef1e1deb41969d1d3fdaf',
+                    'format' : 'iframe',
+                    'height' : 600,
+                    'width' : 160,
+                    'params' : {}
+                  };
+                </script>
+                <script src="https://reportallege.com/05ab58100aeef1e1deb41969d1d3fdaf/invoke.js"></script>
             </div>
         </div>
 
@@ -282,6 +423,20 @@
                     <input type="file" id="userImgUpload" accept="image/*" style="display:none;" onchange="handleUserImageUpload()">
                 </label>
                 <input type="text" id="editUserNick" class="form-input" placeholder="New Nickname">
+                
+                <div style="margin-top:20px; padding-top:20px; border-top:1px solid #333;">
+                    <h4 style="color:#00ff88; margin-bottom:10px; font-size:14px;">
+                        <i class="fa-solid fa-location-dot"></i> Share Location (Optional)
+                    </h4>
+                    <p style="font-size:11px; color:#888; margin-bottom:10px;">Enable to find nearby guilds & players</p>
+                    <button class="btn-main" onclick="enableLocation()" id="locationBtn">
+                        <i class="fa-solid fa-crosshairs"></i> ENABLE LOCATION
+                    </button>
+                    <div id="locationStatus" style="margin-top:10px; font-size:12px; color:#00ff88; display:none;">
+                        <i class="fa-solid fa-check-circle"></i> Location Enabled
+                    </div>
+                </div>
+
                 <button class="btn-main" onclick="saveProfile()">SAVE CHANGES</button>
             </div>
         </div>
@@ -291,6 +446,9 @@
                 <div class="close-modal" onclick="closeCreatePost()">&times;</div>
                 <h3 style="color:#ff9900; margin-bottom:20px; text-align:center;">CREATE POST</h3>
                 <textarea id="postText" class="form-input" placeholder="What's on your mind?" rows="5" style="resize:none;"></textarea>
+                <div class="warning-msg" id="badWordWarning">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Inappropriate words detected! Please be respectful.
+                </div>
                 <div id="postImgPreview" style="text-align:center; margin:15px 0;"></div>
                 <label style="flex:1; padding:8px; background:#222; border:1px dashed #ff9900; border-radius:6px; cursor:pointer; text-align:center; font-size:12px; color:#ff9900; transition:0.3s; display:block; margin-top:10px;">
                     <i class="fa-solid fa-image"></i> Add Image (Optional)
@@ -314,7 +472,9 @@
             <div class="nav-item" onclick="goTab('community')"><i class="fa-solid fa-users"></i> COMMUNITY</div>
             <div class="nav-item" onclick="goTab('my-guild')"><i class="fa-solid fa-chess-rook"></i> MY SQUAD</div>
             <div class="nav-item" onclick="goTab('all-guilds')"><i class="fa-solid fa-list-ul"></i> GUILD LIST</div>
-            <div class="nav-item" onclick="goTab('global')"><i class="fa-solid fa-earth-americas"></i> GLOBAL CHAT</div>
+            <div class="nav-item" onclick="goTab('chats')"><i class="fa-solid fa-comments"></i> CHATS</div>
+            <div class="nav-item" onclick="goTab('sensitivity')"><i class="fa-solid fa-sliders"></i> SENSITIVITY</div>
+            <div class="nav-item" onclick="goTab('nearby')"><i class="fa-solid fa-location-dot"></i> NEARBY</div>
             <div class="nav-item" onclick="goTab('battles')"><i class="fa-solid fa-skull-crossbones"></i> WAR ZONE</div>
             <div class="nav-item" onclick="goTab('ranking')"><i class="fa-solid fa-crown"></i> RANKING</div>
             <div class="nav-item" onclick="goTab('about')"><i class="fa-solid fa-circle-info"></i> ABOUT APP</div>
@@ -326,7 +486,7 @@
             <div id="tab-home" class="section active">
                 <div style="background:linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://wallpaperaccess.com/full/2236387.jpg'); background-size:cover; background-position:center; border-radius:12px; padding:30px; text-align:center; border:2px solid #333; margin-bottom:15px; position:relative;">
                     <div style="position:absolute; top:0; left:0; width:100%; height:5px; background:linear-gradient(90deg, #ff9900, #ff0000);"></div>
-                    <img id="homeBigLogo" src="" style="width:110px; height:110px; border-radius:50%; border:4px solid #ff9900; object-fit:cover; margin-bottom:15px; animation:float 3s ease-in-out infinite;">
+                    <img id="homeBigLogo" src="https://cdn-icons-png.flaticon.com/512/1055/1055666.png" style="width:110px; height:110px; border-radius:50%; border:4px solid #ff9900; object-fit:cover; margin-bottom:15px; animation:float 3s ease-in-out infinite;">
                     <h2 id="homeGuildName" style="color:white; text-transform:uppercase; font-size:26px; text-shadow:0 2px 10px black;">LOADING...</h2>
                     <p style="color:#ddd; font-size:14px; margin-top:5px;">Leader: <span id="homeLeader" style="color:#ff9900; font-weight:bold;">...</span></p>
                 </div>
@@ -359,6 +519,23 @@
                 <h3 style="color:#ff9900; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:12px; font-size:18px;">
                     <i class="fa-solid fa-fire"></i> COMMUNITY FEED
                 </h3>
+                
+                <!-- AD: Inline 160x300 -->
+                <div class="ad-inline">
+                    <div class="ad-container" style="width:160px; height:300px; margin:0 auto;">
+                        <script>
+                          atOptions = {
+                            'key' : 'b83bfb9611eeef9dd9639c7be3bbd8bb',
+                            'format' : 'iframe',
+                            'height' : 300,
+                            'width' : 160,
+                            'params' : {}
+                          };
+                        </script>
+                        <script src="https://reportallege.com/b83bfb9611eeef9dd9639c7be3bbd8bb/invoke.js"></script>
+                    </div>
+                </div>
+
                 <div id="communityFeed">
                     <div class="skeleton-card">
                         <div style="display:flex; gap:10px; margin-bottom:10px;">
@@ -394,17 +571,7 @@
 
                 <div style="margin-bottom:15px;">
                     <h5 style="color:#666; margin-bottom:12px; font-weight:bold; font-size:14px;">SQUAD MEMBERS</h5>
-                    <div id="memberList">
-                        <div class="skeleton-card">
-                            <div style="display:flex; gap:15px;">
-                                <div class="skeleton skeleton-circle" style="width:60px; height:60px;"></div>
-                                <div style="flex:1;">
-                                    <div class="skeleton skeleton-line" style="width:70%;"></div>
-                                    <div class="skeleton skeleton-line" style="width:40%;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <div id="memberList"></div>
                 </div>
             </div>
 
@@ -412,14 +579,20 @@
                 <h3 style="color:#ff9900; border-bottom:1px solid #333; padding-bottom:15px; margin-bottom:15px;">
                     <i class="fa-solid fa-shield-halved"></i> ALL GUILDS
                 </h3>
-                <div id="globalList">
-                    <div class="skeleton-card" style="height:100px;"></div>
-                    <div class="skeleton-card" style="height:100px;"></div>
-                </div>
+                <div id="globalList"></div>
             </div>
 
-            <div id="tab-global" class="section">
-                <div class="chat-box" style="height:100%;">
+            <div id="tab-chats" class="section">
+                <div class="chat-tabs">
+                    <div class="chat-tab active" onclick="switchChatTab('global')">
+                        <i class="fa-solid fa-earth-americas"></i> GLOBAL
+                    </div>
+                    <div class="chat-tab" onclick="switchChatTab('guild')">
+                        <i class="fa-solid fa-shield-halved"></i> GUILD
+                    </div>
+                </div>
+
+                <div id="globalChatBox" class="chat-box" style="height:calc(100% - 50px);">
                     <div style="padding:15px; background:#111; font-weight:bold; color:#00ccff; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333;">
                         <span><i class="fa-solid fa-earth-americas"></i> GLOBAL CHAT</span>
                         <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#00ff00; background:rgba(0,255,0,0.1); padding:4px 10px; border-radius:20px; border:1px solid #00ff00;">
@@ -430,6 +603,109 @@
                     <div class="input-area">
                         <input id="globalInput" class="form-input" style="margin:0;" placeholder="Message world..." onkeypress="if(event.key==='Enter') sendMsg('global')">
                         <button onclick="sendMsg('global')" class="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <div id="guildChatBox" class="chat-box" style="height:calc(100% - 50px); display:none;">
+                    <div style="padding:15px; background:#111; font-weight:bold; color:#ff9900; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333;">
+                        <span><i class="fa-solid fa-shield-halved"></i> GUILD CHAT</span>
+                        <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#00ff00; background:rgba(0,255,0,0.1); padding:4px 10px; border-radius:20px; border:1px solid #00ff00;">
+                            <div style="width:8px; height:8px; background:#00ff00; border-radius:50%; animation:pulse 1.5s infinite;"></div> PRIVATE
+                        </div>
+                    </div>
+                    <div class="messages" id="guildChat"></div>
+                    <div class="input-area">
+                        <input id="guildInput" class="form-input" style="margin:0;" placeholder="Message guild..." onkeypress="if(event.key==='Enter') sendMsg('guild')">
+                        <button onclick="sendMsg('guild')" class="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-sensitivity" class="section">
+                <h3 style="color:#ff9900; border-bottom:1px solid #333; padding-bottom:15px; margin-bottom:15px;">
+                    <i class="fa-solid fa-sliders"></i> SENSITIVITY CALCULATOR
+                </h3>
+
+                <div class="sens-card">
+                    <h4><i class="fa-solid fa-mouse"></i> General Sensitivity</h4>
+                    <input type="range" min="1" max="100" value="50" class="sens-slider" id="generalSens" oninput="updateSens()">
+                    <div class="sens-value" id="generalValue">50</div>
+                </div>
+
+                <div class="sens-card">
+                    <h4><i class="fa-solid fa-dot-circle"></i> Red Dot Sensitivity</h4>
+                    <input type="range" min="1" max="100" value="50" class="sens-slider" id="redDotSens" oninput="updateSens()">
+                    <div class="sens-value" id="redDotValue">50</div>
+                </div>
+
+                <div class="sens-card">
+                    <h4><i class="fa-solid fa-crosshairs"></i> 2x Scope Sensitivity</h4>
+                    <input type="range" min="1" max="100" value="45" class="sens-slider" id="scope2xSens" oninput="updateSens()">
+                    <div class="sens-value" id="scope2xValue">45</div>
+                </div>
+
+                <div class="sens-card">
+                    <h4><i class="fa-solid fa-bullseye"></i> 4x Scope Sensitivity</h4>
+                    <input type="range" min="1" max="100" value="40" class="sens-slider" id="scope4xSens" oninput="updateSens()">
+                    <div class="sens-value" id="scope4xValue">40</div>
+                </div>
+
+                <div class="sens-card">
+                    <h4><i class="fa-solid fa-bullseye"></i> AWM Sensitivity</h4>
+                    <input type="range" min="1" max="100" value="35" class="sens-slider" id="awmSens" oninput="updateSens()">
+                    <div class="sens-value" id="awmValue">35</div>
+                </div>
+
+                <div class="sens-card">
+                    <h4><i class="fa-solid fa-hand-pointer"></i> Free Look Sensitivity</h4>
+                    <input type="range" min="1" max="100" value="60" class="sens-slider" id="freeLookSens" oninput="updateSens()">
+                    <div class="sens-value" id="freeLookValue">60</div>
+                </div>
+
+                <div style="background:#0f0f0f; border:2px solid #00ff88; border-radius:10px; padding:20px; margin-top:20px; text-align:center;">
+                    <h3 style="color:#00ff88; margin-bottom:15px;">
+                        <i class="fa-solid fa-star"></i> RECOMMENDED SETTINGS
+                    </h3>
+                    <p style="color:#ddd; font-size:13px; line-height:1.6; margin-bottom:15px;">
+                        ✅ General: 50-70 (Fast Movement)<br>
+                        ✅ Red Dot: 45-60 (Close Combat)<br>
+                        ✅ 2x Scope: 40-55 (Medium Range)<br>
+                        ✅ 4x Scope: 35-50 (Long Range)<br>
+                        ✅ AWM: 30-45 (Sniper)<br>
+                        ✅ Free Look: 55-75 (Quick Scan)
+                    </p>
+                    <button class="btn-main" onclick="saveSensitivity()">
+                        <i class="fa-solid fa-save"></i> SAVE MY SETTINGS
+                    </button>
+                    <button class="btn-main" onclick="resetSensitivity()" style="background:linear-gradient(90deg, #666, #444); margin-top:10px;">
+                        <i class="fa-solid fa-rotate-left"></i> RESET TO DEFAULT
+                    </button>
+                </div>
+
+                <div style="background:#1a0a00; border:1px solid #ff9900; border-radius:10px; padding:15px; margin-top:15px;">
+                    <h4 style="color:#ff9900; margin-bottom:10px; font-size:13px;">
+                        <i class="fa-solid fa-lightbulb"></i> PRO TIPS
+                    </h4>
+                    <p style="color:#ddd; font-size:12px; line-height:1.5;">
+                        • Lower sensitivity = Better aim control<br>
+                        • Higher sensitivity = Faster movements<br>
+                        • Practice in Training Mode first<br>
+                        • Adjust based on your device & fingers
+                    </p>
+                </div>
+            </div>
+
+            <div id="tab-nearby" class="section">
+                <h3 style="color:#00ff88; border-bottom:1px solid #333; padding-bottom:15px; margin-bottom:15px;">
+                    <i class="fa-solid fa-location-dot"></i> NEARBY GUILDS & PLAYERS
+                </h3>
+                <div id="nearbyContent">
+                    <div style="text-align:center; padding:50px 20px; color:#888;">
+                        <i class="fa-solid fa-location-crosshairs" style="font-size:60px; color:#333; margin-bottom:20px;"></i>
+                        <p style="margin-bottom:20px;">Enable location to find nearby guilds and players</p>
+                        <button class="btn-main" onclick="enableLocation()">
+                            <i class="fa-solid fa-crosshairs"></i> ENABLE LOCATION
+                        </button>
                     </div>
                 </div>
             </div>
@@ -452,9 +728,13 @@
                 <div style="background:linear-gradient(135deg, #1a1a1a, #0a0a0a); border:1px solid #ff9900; border-radius:15px; padding:30px; text-align:center; margin-bottom:20px;">
                     <img src="https://cdn-icons-png.flaticon.com/512/2833/2833886.png" style="width:120px; height:120px; margin:0 auto 20px; animation:float 3s ease-in-out infinite;">
                     <h1 style="color:#ff9900; font-style:italic; font-size:32px; letter-spacing:2px;">GUILD WARS</h1>
-                    <p style="font-size:13px; color:#666; margin-bottom:5px;">Fast Edition v4.0 ⚡</p>
+                    <p style="font-size:13px; color:#666; margin-bottom:5px;">Gaming Edition v6.0 🎮</p>
                     <p style="color:#ddd; margin-top:15px; font-size:14px; line-height:1.6;">
-                        Optimized for speed and performance!
+                        ✅ Comment System<br>
+                        ✅ Sensitive Word Filter<br>
+                        ✅ Guild Chat<br>
+                        ✅ Location Features<br>
+                        ✅ Sensitivity Calculator 🎯
                     </p>
                 </div>
 
@@ -493,8 +773,24 @@
         const auth = getAuth(app);
         const db = getDatabase(app);
 
-        const POST_LIMIT = 22220;
-        const MESSAGE_LIMIT = 333030;
+        const BAD_WORDS = ['fuck', 'shit', 'ass', 'bitch', 'damn', 'hell', 'bastard', 'idiot', 'stupid', 'চুতিয়া', 'মাগী', 'হারামি', 'বাল', 'বেশ্যা', 'শালা', 'কুত্তা'];
+        
+        function containsBadWords(text) {
+            const lower = text.toLowerCase();
+            return BAD_WORDS.some(word => lower.includes(word));
+        }
+
+        function filterBadWords(text) {
+            let filtered = text;
+            BAD_WORDS.forEach(word => {
+                const regex = new RegExp(word, 'gi');
+                filtered = filtered.replace(regex, '***');
+            });
+            return filtered;
+        }
+
+        const POST_LIMIT = 30;
+        const MESSAGE_LIMIT = 50;
 
         let currentUser = null;
         let currentGuild = null;
@@ -502,11 +798,56 @@
         let tempUserImg = null;
         let tempGuildImg = null;
         let tempPostImg = null;
-        let initialLoad = true;
         let allGuilds = [];
         let allUsers = {};
         let isMusicPlaying = false;
         let lastMessageSender = null;
+        let userLocation = null;
+        let currentChatTab = 'global';
+
+        let sensSettings = {
+            general: 50,
+            redDot: 50,
+            scope2x: 45,
+            scope4x: 40,
+            awm: 35,
+            freeLook: 60
+        };
+
+        window.updateSens = () => {
+            sensSettings.general = document.getElementById('generalSens').value;
+            sensSettings.redDot = document.getElementById('redDotSens').value;
+            sensSettings.scope2x = document.getElementById('scope2xSens').value;
+            sensSettings.scope4x = document.getElementById('scope4xSens').value;
+            sensSettings.awm = document.getElementById('awmSens').value;
+            sensSettings.freeLook = document.getElementById('freeLookSens').value;
+
+            document.getElementById('generalValue').innerText = sensSettings.general;
+            document.getElementById('redDotValue').innerText = sensSettings.redDot;
+            document.getElementById('scope2xValue').innerText = sensSettings.scope2x;
+            document.getElementById('scope4xValue').innerText = sensSettings.scope4x;
+            document.getElementById('awmValue').innerText = sensSettings.awm;
+            document.getElementById('freeLookValue').innerText = sensSettings.freeLook;
+        }
+
+        window.saveSensitivity = async () => {
+            if(!auth.currentUser) return;
+            await update(ref(db, 'users/' + auth.currentUser.uid), {
+                sensitivity: sensSettings
+            });
+            showToast('Sensitivity saved!');
+        }
+
+        window.resetSensitivity = () => {
+            document.getElementById('generalSens').value = 50;
+            document.getElementById('redDotSens').value = 50;
+            document.getElementById('scope2xSens').value = 45;
+            document.getElementById('scope4xSens').value = 40;
+            document.getElementById('awmSens').value = 35;
+            document.getElementById('freeLookSens').value = 60;
+            updateSens();
+            showToast('Reset to default!');
+        }
 
         window.toggleMusic = () => {
             const music = document.getElementById('bgMusic');
@@ -526,6 +867,113 @@
             }
         }
 
+        window.enableLocation = () => {
+            if(!navigator.geolocation) {
+                showToast('Location not supported');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    
+                    if(currentUser) {
+                        await update(ref(db, 'users/' + auth.currentUser.uid), {
+                            location: userLocation
+                        });
+                    }
+                    
+                    showToast('Location enabled!');
+                    document.getElementById('locationStatus').style.display = 'block';
+                    document.getElementById('locationBtn').style.display = 'none';
+                    renderNearby();
+                },
+                () => showToast('Location permission denied')
+            );
+        }
+
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                     Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                     Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function renderNearby() {
+            if(!userLocation) return;
+
+            const nearby = [];
+            
+            Object.entries(allUsers).forEach(([uid, user]) => {
+                if(user.location && uid !== auth.currentUser.uid) {
+                    const distance = calculateDistance(
+                        userLocation.lat, userLocation.lng,
+                        user.location.lat, user.location.lng
+                    );
+                    
+                    if(distance < 50) {
+                        nearby.push({...user, uid, distance});
+                    }
+                }
+            });
+
+            nearby.sort((a, b) => a.distance - b.distance);
+
+            if(nearby.length === 0) {
+                document.getElementById('nearbyContent').innerHTML = `
+                    <div style="text-align:center; padding:50px 20px; color:#888;">
+                        <i class="fa-solid fa-location-crosshairs" style="font-size:60px; color:#333; margin-bottom:20px;"></i>
+                        <p>No nearby players found within 50km</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = nearby.map(user => {
+                const avatar = user.profilePic || "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+                const guild = allGuilds.find(g => g.id === user.guildId);
+                const guildLogo = guild?.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png";
+                
+                return `<div class="list-item">
+                    <img src="${avatar}" loading="lazy" style="width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #ff9900;">
+                    <div style="flex:1; margin-left:10px;">
+                        <h4 style="color:white; font-size:14px; margin-bottom:3px;">
+                            ${user.username}
+                            <img src="${guildLogo}" class="post-guild-badge" loading="lazy">
+                        </h4>
+                        <span style="font-size:11px; color:#888;">${guild?.name || 'No Guild'}</span>
+                    </div>
+                    <div class="distance-badge">
+                        <i class="fa-solid fa-location-dot"></i> ${user.distance.toFixed(1)}km
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('nearbyContent').innerHTML = html;
+        }
+
+        window.switchChatTab = (tab) => {
+            currentChatTab = tab;
+            
+            document.querySelectorAll('.chat-tab').forEach(t => t.classList.remove('active'));
+            event.target.closest('.chat-tab').classList.add('active');
+            
+            if(tab === 'global') {
+                document.getElementById('globalChatBox').style.display = 'flex';
+                document.getElementById('guildChatBox').style.display = 'none';
+            } else {
+                document.getElementById('globalChatBox').style.display = 'none';
+                document.getElementById('guildChatBox').style.display = 'flex';
+            }
+        }
+
         onAuthStateChanged(auth, (user) => {
             if(user) {
                 document.getElementById('authScreen').style.display = 'none';
@@ -534,7 +982,26 @@
                 
                 onValue(ref(db, 'users/' + user.uid), (snap) => {
                     currentUser = {...snap.val(), uid: user.uid};
-                    if(currentUser) initApp();
+                    if(currentUser) {
+                        if(currentUser.location) {
+                            userLocation = currentUser.location;
+                            document.getElementById('locationStatus').style.display = 'block';
+                            document.getElementById('locationBtn').style.display = 'none';
+                        }
+                        
+                        if(currentUser.sensitivity) {
+                            sensSettings = currentUser.sensitivity;
+                            document.getElementById('generalSens').value = sensSettings.general;
+                            document.getElementById('redDotSens').value = sensSettings.redDot;
+                            document.getElementById('scope2xSens').value = sensSettings.scope2x;
+                            document.getElementById('scope4xSens').value = sensSettings.scope4x;
+                            document.getElementById('awmSens').value = sensSettings.awm;
+                            document.getElementById('freeLookSens').value = sensSettings.freeLook;
+                            updateSens();
+                        }
+                        
+                        initApp();
+                    }
                 });
             } else {
                 document.getElementById('authScreen').style.display = 'flex';
@@ -550,10 +1017,13 @@
             document.getElementById('profilePreview').src = userPic;
             document.getElementById('editUserNick').value = currentUser.username;
 
-            onValue(ref(db, 'users'), (snap) => { allUsers = snap.val() || {}; });
+            onValue(ref(db, 'users'), (snap) => { 
+                allUsers = snap.val() || {};
+                renderNearby();
+                renderMembers();
+            });
 
-            const gRef = ref(db, 'guilds/' + currentUser.guildId);
-            onValue(gRef, (snap) => {
+            onValue(ref(db, 'guilds/' + currentUser.guildId), (snap) => {
                 currentGuild = snap.val();
                 if(currentGuild) {
                     const gLogo = currentGuild.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png";
@@ -582,8 +1052,6 @@
             listenChats();
             listenBattles();
             listenRatings();
-            
-            setTimeout(() => { initialLoad = false; }, 1000);
         }
 
         function loadGuilds() {
@@ -596,6 +1064,7 @@
                     document.getElementById('homeRank').innerText = "#" + myRank;
                     renderGuilds();
                     renderRanking();
+                    renderNearby();
                 }
             });
         }
@@ -619,8 +1088,13 @@
         }
 
         function listenChats() {
-            const chatRef = query(ref(db, 'chats/global'), orderByKey(), limitToLast(MESSAGE_LIMIT));
-            onValue(chatRef, (s) => renderChat('globalChat', s.val()));
+            const globalRef = query(ref(db, 'chats/global'), orderByKey(), limitToLast(MESSAGE_LIMIT));
+            onValue(globalRef, (s) => renderChat('globalChat', s.val()));
+
+            if(currentUser && currentUser.guildId) {
+                const guildRef = query(ref(db, `chats/guild_${currentUser.guildId}`), orderByKey(), limitToLast(MESSAGE_LIMIT));
+                onValue(guildRef, (s) => renderChat('guildChat', s.val()));
+            }
         }
 
         function renderChat(id, data) {
@@ -630,7 +1104,7 @@
             
             const msgs = Object.values(data);
             
-            if(!initialLoad && msgs.length > 0) {
+            if(msgs.length > 0) {
                 const latestMsg = msgs[msgs.length - 1];
                 if(currentUser && latestMsg.sender !== currentUser.username && latestMsg.sender !== lastMessageSender) {
                     document.getElementById('msgReceiveSound').play().catch(() => {});
@@ -676,14 +1150,24 @@
         }
 
         function renderMembers() {
-            const members = currentGuild.members ? Object.keys(currentGuild.members) : [];
+            if(!currentGuild || !currentGuild.members) {
+                document.getElementById('memberList').innerHTML = '<p style="text-align:center; color:#666;">No members</p>';
+                return;
+            }
+
+            const members = Object.keys(currentGuild.members);
             const html = members.map(memberName => {
                 const isLeader = memberName === currentGuild.leader;
+                
                 const memberData = Object.values(allUsers).find(u => u.username === memberName);
                 const avatar = memberData?.profilePic || "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+                const guildLogo = currentGuild.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png";
                 
                 return `<div style="background:#111; border:1px solid #222; border-radius:10px; padding:15px; margin-bottom:12px; display:flex; align-items:center; gap:15px;">
-                    <img src="${avatar}" loading="lazy" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:3px solid #ff9900;">
+                    <div style="position:relative;">
+                        <img src="${avatar}" loading="lazy" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:3px solid #ff9900;">
+                        <img src="${guildLogo}" loading="lazy" style="width:22px; height:22px; border-radius:50%; object-fit:cover; border:2px solid #ff9900; position:absolute; bottom:-3px; right:-3px; background:#000;">
+                    </div>
                     <div style="flex:1;">
                         <h4 style="color:white; font-size:16px; margin-bottom:4px;">${memberName} ${isLeader ? '<i class="fa-solid fa-crown" style="color:gold; font-size:14px;"></i>' : ''}</h4>
                         <span style="font-size:12px; color:#888;">${isLeader ? 'Guild Leader' : 'Member'}</span>
@@ -691,7 +1175,7 @@
                 </div>`;
             }).join('');
             
-            document.getElementById('memberList').innerHTML = html || '<p style="text-align:center; color:#666;">No members</p>';
+            document.getElementById('memberList').innerHTML = html;
         }
 
         function renderGuilds() {
@@ -750,6 +1234,15 @@
             const timeAgo = getTimeAgo(post.time);
             const likes = post.likes ? Object.keys(post.likes).length : 0;
             const isLiked = post.likes && currentUser && post.likes[currentUser.uid];
+            const comments = post.comments ? Object.values(post.comments) : [];
+            const commentCount = comments.length;
+            
+            const commentsHTML = comments.map(c => `
+                <div class="comment-item">
+                    <div class="comment-author">${c.author}</div>
+                    <div class="comment-text">${c.text}</div>
+                </div>
+            `).join('');
             
             return `<div class="post-card">
                 <div class="post-header">
@@ -763,13 +1256,54 @@
                 ${post.image ? `<img src="${post.image}" class="post-image" loading="lazy">` : ''}
                 <div class="post-stats">
                     <span><i class="fa-solid fa-heart" style="color:#ff4444;"></i> ${likes}</span>
+                    <span><i class="fa-solid fa-comment" style="color:#00ccff;"></i> ${commentCount}</span>
                 </div>
                 <div class="post-actions-bar">
                     <button class="post-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
                         <i class="fa-solid fa-heart"></i> ${isLiked ? 'Liked' : 'Like'}
                     </button>
+                    <button class="post-btn" onclick="toggleComments('${post.id}')">
+                        <i class="fa-solid fa-comment"></i> Comment
+                    </button>
+                </div>
+                <div class="comments-section" id="comments-${post.id}">
+                    ${commentsHTML}
+                    <div class="comment-input-area">
+                        <input type="text" id="commentInput-${post.id}" class="form-input" style="margin:0; font-size:12px;" placeholder="Write a comment...">
+                        <button onclick="submitComment('${post.id}')" class="send-btn" style="width:35px; height:35px; font-size:14px;">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
                 </div>
             </div>`;
+        }
+
+        window.toggleComments = (postId) => {
+            const section = document.getElementById('comments-' + postId);
+            section.classList.toggle('show');
+        }
+
+        window.submitComment = async (postId) => {
+            const input = document.getElementById('commentInput-' + postId);
+            const text = input.value.trim();
+            
+            if(!text) return;
+            
+            if(containsBadWords(text)) {
+                showToast('Inappropriate language!');
+                return;
+            }
+            
+            const filtered = filterBadWords(text);
+            
+            await push(ref(db, `community_posts/${postId}/comments`), {
+                author: currentUser.username,
+                text: filtered,
+                time: Date.now()
+            });
+            
+            input.value = '';
+            showToast('Comment posted!');
         }
 
         window.toggleLike = async (postId) => {
@@ -791,6 +1325,7 @@
             document.getElementById('createPostModal').style.display = 'none';
             document.getElementById('postText').value = '';
             document.getElementById('postImgPreview').innerHTML = '';
+            document.getElementById('badWordWarning').style.display = 'none';
             tempPostImg = null;
         }
 
@@ -804,43 +1339,74 @@
             }
         }
 
+        setTimeout(() => {
+            const postTextArea = document.getElementById('postText');
+            if(postTextArea) {
+                postTextArea.addEventListener('input', () => {
+                    const text = postTextArea.value;
+                    const warning = document.getElementById('badWordWarning');
+                    if(containsBadWords(text)) {
+                        warning.style.display = 'block';
+                    } else {
+                        warning.style.display = 'none';
+                    }
+                });
+            }
+        }, 500);
+
         window.submitPost = async () => {
             const text = document.getElementById('postText').value.trim();
             if(!text && !tempPostImg) {
-                return showToast('Please write something or add an image!');
+                return showToast('Write something!');
             }
             
-            showLoading(true);
+            if(containsBadWords(text)) {
+                showToast('Remove inappropriate words!');
+                return;
+            }
+            
+            const filtered = filterBadWords(text);
+            
             await push(ref(db, 'community_posts'), {
                 author: currentUser.username,
                 authorPic: currentUser.profilePic || "https://cdn-icons-png.flaticon.com/512/847/847969.png",
                 guildName: currentGuild.name,
                 guildLogo: currentGuild.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png",
-                text: text,
+                text: filtered,
                 image: tempPostImg || null,
                 time: Date.now()
             });
-            showLoading(false);
+            
             closeCreatePost();
             showToast('Post created!');
             goTab('community');
         }
 
-        window.sendMsg = (t) => {
+        window.sendMsg = (type) => {
             if(!currentUser) return;
-            const v = document.getElementById('globalInput').value.trim();
+            
+            const input = type === 'global' ? document.getElementById('globalInput') : document.getElementById('guildInput');
+            const v = input.value.trim();
             if(!v) return;
             
-            push(ref(db, 'chats/global'), {
+            if(containsBadWords(v)) {
+                showToast('Inappropriate language!');
+                return;
+            }
+            
+            const filtered = filterBadWords(v);
+            const chatPath = type === 'global' ? 'chats/global' : `chats/guild_${currentUser.guildId}`;
+            
+            push(ref(db, chatPath), {
                 sender: currentUser.username,
-                text: v,
+                text: filtered,
                 guildName: currentGuild.name,
                 guildLogo: currentGuild.logo || "https://cdn-icons-png.flaticon.com/512/1055/1055666.png",
                 time: Date.now()
             });
             
             document.getElementById('msgSendSound').play().catch(() => {});
-            document.getElementById('globalInput').value = '';
+            input.value = '';
         }
 
         window.challenge = (id, nm) => {
@@ -919,13 +1485,11 @@
         }
 
         window.saveProfile = () => {
-            showLoading(true);
             const n = document.getElementById('editUserNick').value;
             const u = {};
             if(n) u.username = n;
             if(tempUserImg) u.profilePic = tempUserImg;
             update(ref(db,'users/' + auth.currentUser.uid), u).then(() => {
-                showLoading(false);
                 showToast("Profile Updated!");
                 closeProfileSettings();
             });
@@ -942,13 +1506,11 @@
         }
 
         window.saveGuildSettings = () => {
-            showLoading(true);
             const n = document.getElementById('editGuildNameInput').value;
             const u = {};
             if(n) u.name = n;
             if(tempGuildImg) u.logo = tempGuildImg;
             update(ref(db, `guilds/${currentUser.guildId}`), u).then(() => {
-                showLoading(false);
                 showToast("Guild Updated!");
                 toggleGuildSettings();
             });
@@ -962,10 +1524,6 @@
             const hours = Math.floor(minutes / 60);
             if(hours < 24) return hours + 'h';
             return Math.floor(hours / 24) + 'd';
-        }
-
-        function showLoading(show) {
-            document.getElementById('loadingScreen').style.display = show ? 'flex' : 'none';
         }
 
         function showToast(msg) {
@@ -1039,11 +1597,10 @@
         window.handleLogin = async() => {
             const e = document.getElementById('lEmail').value, p = document.getElementById('lPass').value;
             if(!e || !p) return document.getElementById('errorMsg').innerText = "Fill all fields!";
-            showLoading(true);
+            
             try {
                 await signInWithEmailAndPassword(auth, e, p);
             } catch(err) {
-                showLoading(false);
                 document.getElementById('errorMsg').innerText = err.message;
             }
         }
@@ -1054,7 +1611,6 @@
                   n = document.getElementById('rName').value;
             
             if(!e || !p || !n) return document.getElementById('errorMsg').innerText = "Fill all fields!";
-            showLoading(true);
             
             try {
                 if(regType === 'create') {
@@ -1088,7 +1644,6 @@
                     await update(ref(db, `guilds/${uid}/members`), {[n]: true});
                 }
             } catch(err) {
-                showLoading(false);
                 document.getElementById('errorMsg').innerText = err.message;
             }
         }
