@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FF Pro League - Gaming Edition v6.0</title>
+    <title>FF GUILD WARS - Gaming Edition v6.0</title>
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -14,6 +14,90 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
         body { background: #050505; color: white; height: 100vh; overflow: hidden; }
+
+        /* ANIMATED LOGO STYLES */
+        .ff-logo {
+            font-size: 42px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 3px;
+            text-align: center;
+            background: linear-gradient(45deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite, pulse 2s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(255, 153, 0, 0.8);
+            position: relative;
+            display: inline-block;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-glow {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-glow::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(255,153,0,0.3) 0%, transparent 70%);
+            animation: glowPulse 2s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        .ff-subtitle {
+            font-size: 12px;
+            color: #ff9900;
+            letter-spacing: 5px;
+            margin-top: -10px;
+            animation: slideIn 1s ease;
+            text-shadow: 0 0 10px rgba(255, 153, 0, 0.8);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .app-title-animated {
+            font-size: 20px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #ff9900, #ff0000);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: slideGradient 2s linear infinite;
+        }
+
+        @keyframes slideGradient {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
 
         /* AD CONTAINERS */
         .ad-container {
@@ -101,19 +185,37 @@
 
         #authScreen {
             position: fixed; inset: 0;
-            background: url('https://wallpaperaccess.com/full/2236413.jpg') no-repeat center/cover;
+            background: linear-gradient(135deg, #0a0000, #001a0a, #00001a, #0a0000);
+            background-size: 400% 400%;
+            animation: bgShift 10s ease infinite;
             display: flex; align-items: center; justify-content: center; z-index: 3000;
         }
-        .auth-card {
-            background: rgba(15, 15, 15, 0.95); padding: 35px; border: 1px solid #ff9900;
-            border-radius: 15px; width: 90%; max-width: 400px; text-align: center;
-            box-shadow: 0 0 40px rgba(255, 153, 0, 0.3); backdrop-filter: blur(15px);
+
+        @keyframes bgShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
         }
+
+        .auth-card {
+            background: rgba(15, 15, 15, 0.95); padding: 35px; border: 2px solid #ff9900;
+            border-radius: 15px; width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 0 40px rgba(255, 153, 0, 0.5),
+                        0 0 80px rgba(255, 0, 0, 0.3),
+                        0 0 120px rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
         .form-input { 
             width: 100%; padding: 12px; margin: 8px 0; background: #1a1a1a; border: 1px solid #444; 
             color: white; border-radius: 6px; outline: none; transition: 0.3s;
         }
-        .form-input:focus { border-color: #ff9900; }
+        .form-input:focus { border-color: #ff9900; box-shadow: 0 0 10px rgba(255, 153, 0, 0.5); }
 
         .top-bar {
             height: 65px; background: linear-gradient(180deg, #121212, #000); 
@@ -122,7 +224,6 @@
             box-shadow: 0 5px 20px rgba(0,0,0,0.7); z-index: 1000; position: relative;
         }
         .menu-btn { font-size: 24px; cursor: pointer; color: #ff9900; transition: 0.3s; }
-        .app-title { font-size: 20px; font-weight: 800; font-style: italic; letter-spacing: 2px; color: white; }
         
         .user-mini { 
             display: flex; align-items: center; gap: 8px; cursor: pointer; 
@@ -133,14 +234,39 @@
         .top-actions { display: flex; align-items: center; gap: 10px; }
 
         .nav-overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1999;
-            display: none; opacity: 0; transition: opacity 0.3s;
+            position: fixed; 
+            inset: 0; 
+            background: rgba(0,0,0,0.8); 
+            z-index: 1999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
         }
+        
+        .nav-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
         .nav-drawer {
-            position: fixed; top: 0; left: -300px; width: 300px; height: 100%;
-            background: #0f0f0f; border-right: 2px solid #ff9900; z-index: 2000;
-            transition: left 0.3s ease; display: flex; flex-direction: column; overflow-y: auto;
+            position: fixed; 
+            top: 0; 
+            left: -300px; 
+            width: 280px; 
+            height: 100%;
+            background: #0f0f0f; 
+            border-right: 2px solid #ff9900; 
+            z-index: 2000;
+            transition: left 0.3s ease; 
+            display: flex; 
+            flex-direction: column; 
+            overflow-y: auto;
         }
+        
+        .nav-drawer.open {
+            left: 0;
+        }
+
         .nav-header {
             padding: 30px; background: linear-gradient(135deg, #220a00, #000);
             text-align: center; border-bottom: 2px solid #ff9900;
@@ -254,10 +380,10 @@
         .toast {
             position: fixed; bottom: 20px; right: 20px; background: #1a1a1a;
             border: 1px solid #ff9900; padding: 15px 20px; border-radius: 8px;
-            color: white; font-weight: bold; z-index: 6000; animation: slideIn 0.3s;
+            color: white; font-weight: bold; z-index: 6000; animation: slideInToast 0.3s;
             box-shadow: 0 5px 20px rgba(0,0,0,0.7);
         }
-        @keyframes slideIn { from { transform: translateX(400px); } to { transform: translateX(0); } }
+        @keyframes slideInToast { from { transform: translateX(400px); } to { transform: translateX(0); } }
 
         @keyframes float { 0% {transform: translateY(0px);} 50% {transform: translateY(-10px);} 100% {transform: translateY(0px);} }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
@@ -317,6 +443,8 @@
 
         @media (max-width: 768px) {
             .section { padding-right: 15px; }
+            .ff-logo { font-size: 32px; }
+            .app-title-animated { font-size: 16px; }
         }
     </style>
 </head>
@@ -324,9 +452,12 @@
 
     <div id="authScreen">
         <div class="auth-card">
-            <h1 style="color: #ff9900; margin-bottom: 5px; font-style: italic; letter-spacing: 2px;">GUILD WARS</h1>
-            <p style="font-size: 11px; color: #666; margin-bottom: 20px;">Gaming Edition v6.0 🎮</p>
-            <div style="display: flex; margin-bottom: 15px; border-bottom: 1px solid #333;">
+            <div class="logo-glow">
+                <div class="ff-logo">FF GUILD WARS</div>
+            </div>
+            <p class="ff-subtitle">GAMING EDITION v6.0</p>
+            
+            <div style="display: flex; margin-bottom: 15px; border-bottom: 1px solid #333; margin-top: 25px;">
                 <div style="flex:1; padding:10px; cursor:pointer; color:#ff9900; border-bottom:2px solid #ff9900;" onclick="toggleAuth('login')" id="tabLogin">LOGIN</div>
                 <div style="flex:1; padding:10px; cursor:pointer; color:#666;" onclick="toggleAuth('reg')" id="tabReg">REGISTER</div>
             </div>
@@ -355,7 +486,7 @@
         
         <div class="top-bar">
             <div class="menu-btn" onclick="toggleMenu()"><i class="fa-solid fa-bars-staggered"></i></div>
-            <div class="app-title">PRO LEAGUE</div>
+            <div class="app-title-animated">FF GUILD WARS</div>
             
             <div class="top-actions">
                 <div class="music-btn paused" id="musicBtn" onclick="toggleMusic()" title="Background Music">
@@ -468,17 +599,39 @@
                 </div>
             </div>
 
-            <div class="nav-item active" onclick="goTab('home')"><i class="fa-solid fa-gamepad"></i> HOME</div>
-            <div class="nav-item" onclick="goTab('community')"><i class="fa-solid fa-users"></i> COMMUNITY</div>
-            <div class="nav-item" onclick="goTab('my-guild')"><i class="fa-solid fa-chess-rook"></i> MY SQUAD</div>
-            <div class="nav-item" onclick="goTab('all-guilds')"><i class="fa-solid fa-list-ul"></i> GUILD LIST</div>
-            <div class="nav-item" onclick="goTab('chats')"><i class="fa-solid fa-comments"></i> CHATS</div>
-            <div class="nav-item" onclick="goTab('sensitivity')"><i class="fa-solid fa-sliders"></i> SENSITIVITY</div>
-            <div class="nav-item" onclick="goTab('nearby')"><i class="fa-solid fa-location-dot"></i> NEARBY</div>
-            <div class="nav-item" onclick="goTab('battles')"><i class="fa-solid fa-skull-crossbones"></i> WAR ZONE</div>
-            <div class="nav-item" onclick="goTab('ranking')"><i class="fa-solid fa-crown"></i> RANKING</div>
-            <div class="nav-item" onclick="goTab('about')"><i class="fa-solid fa-circle-info"></i> ABOUT APP</div>
-            <div class="nav-item" onclick="logout()" style="color:#ff4444; margin-top:auto; border-top:1px solid #333;"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</div>
+            <div class="nav-item active" data-section="home">
+                <i class="fa-solid fa-gamepad"></i> HOME
+            </div>
+            <div class="nav-item" data-section="community">
+                <i class="fa-solid fa-users"></i> COMMUNITY
+            </div>
+            <div class="nav-item" data-section="my-guild">
+                <i class="fa-solid fa-chess-rook"></i> MY SQUAD
+            </div>
+            <div class="nav-item" data-section="all-guilds">
+                <i class="fa-solid fa-list-ul"></i> GUILD LIST
+            </div>
+            <div class="nav-item" data-section="chats">
+                <i class="fa-solid fa-comments"></i> CHATS
+            </div>
+            <div class="nav-item" data-section="sensitivity">
+                <i class="fa-solid fa-sliders"></i> SENSITIVITY
+            </div>
+            <div class="nav-item" data-section="nearby">
+                <i class="fa-solid fa-location-dot"></i> NEARBY
+            </div>
+            <div class="nav-item" data-section="battles">
+                <i class="fa-solid fa-skull-crossbones"></i> WAR ZONE
+            </div>
+            <div class="nav-item" data-section="ranking">
+                <i class="fa-solid fa-crown"></i> RANKING
+            </div>
+            <div class="nav-item" data-section="about">
+                <i class="fa-solid fa-circle-info"></i> ABOUT APP
+            </div>
+            <div class="nav-item" onclick="logout()" style="color:#ff4444; margin-top:auto; border-top:1px solid #333;">
+                <i class="fa-solid fa-right-from-bracket"></i> LOGOUT
+            </div>
         </div>
 
         <div class="content-area">
@@ -726,8 +879,9 @@
 
             <div id="tab-about" class="section">
                 <div style="background:linear-gradient(135deg, #1a1a1a, #0a0a0a); border:1px solid #ff9900; border-radius:15px; padding:30px; text-align:center; margin-bottom:20px;">
-                    <img src="https://cdn-icons-png.flaticon.com/512/2833/2833886.png" style="width:120px; height:120px; margin:0 auto 20px; animation:float 3s ease-in-out infinite;">
-                    <h1 style="color:#ff9900; font-style:italic; font-size:32px; letter-spacing:2px;">GUILD WARS</h1>
+                    <div class="logo-glow" style="margin-bottom:20px;">
+                        <div class="ff-logo" style="font-size:36px;">FF GUILD WARS</div>
+                    </div>
                     <p style="font-size:13px; color:#666; margin-bottom:5px;">Gaming Edition v6.0 🎮</p>
                     <p style="color:#ddd; margin-top:15px; font-size:14px; line-height:1.6;">
                         ✅ Comment System<br>
@@ -813,6 +967,41 @@
             awm: 35,
             freeLook: 60
         };
+
+        // FIXED MENU TOGGLE FUNCTION
+        window.toggleMenu = () => {
+            const drawer = document.getElementById('navDrawer');
+            const overlay = document.getElementById('navOverlay');
+            
+            const isOpen = drawer.classList.contains('open');
+            
+            if(isOpen) {
+                drawer.classList.remove('open');
+                overlay.classList.remove('show');
+            } else {
+                drawer.classList.add('open');
+                overlay.classList.add('show');
+            }
+        }
+
+        // NAVIGATION ITEM CLICK HANDLER
+        document.querySelectorAll('.nav-item[data-section]').forEach(item => {
+            item.addEventListener('click', function() {
+                const section = this.getAttribute('data-section');
+                
+                // Close menu
+                document.getElementById('navDrawer').classList.remove('open');
+                document.getElementById('navOverlay').classList.remove('show');
+                
+                // Switch section
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById('tab-' + section).classList.add('active');
+                
+                // Update active nav item
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
 
         window.updateSens = () => {
             sensSettings.general = document.getElementById('generalSens').value;
@@ -1379,7 +1568,6 @@
             
             closeCreatePost();
             showToast('Post created!');
-            goTab('community');
         }
 
         window.sendMsg = (type) => {
@@ -1418,7 +1606,6 @@
                 time: Date.now()
             });
             showToast('Challenge Sent!');
-            goTab('battles');
         }
 
         function listenBattles() {
@@ -1532,26 +1719,6 @@
             toast.innerHTML = `<i class="fa-solid fa-check-circle" style="color:#00ff00; margin-right:10px;"></i> ${msg}`;
             document.body.appendChild(toast);
             setTimeout(() => toast.remove(), 2000);
-        }
-
-        window.toggleMenu = () => {
-            const d = document.getElementById('navDrawer'), o = document.getElementById('navOverlay');
-            if(d.style.left === '0px') {
-                d.style.left = '-300px';
-                o.style.display = 'none';
-                o.style.opacity = 0;
-            } else {
-                d.style.left = '0px';
-                o.style.display = 'block';
-                setTimeout(() => o.style.opacity = 1, 10);
-            }
-        }
-
-        window.goTab = (t) => {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.getElementById('tab-' + t).classList.add('active');
-            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-            window.toggleMenu();
         }
 
         window.toggleAuth = (m) => {
